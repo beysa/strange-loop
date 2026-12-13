@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moiré slide deck</title>
+<meta name="claude:search" content="An interactive light table holding thirteen transparent acetate slides that visualize a thirteen-question inquiry into strange loops from The Midnight Gospel through Hofstadter, Escher, Gödel, Bach, Leonardo, and language models. Slides 1 through 12 encode a blurred phase-shifted silhouette of the opening question inside a wavy black line grating camouflaged by smooth low-frequency noise, while Slide 13 carries the matching noise grating as a draggable decoder. Stacking slides and aligning Slide 13 cancels the camouflage noise to reveal the hidden opening silhouette, enacting how the inquiry curves back into its start.">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f2ece0;
+    --surface: #fbf8f1;
+    --surface-2: #e9e0cf;
+    --ink: #1a1815;
+    --muted: #574f45;
+    --border: #cfc4b0;
+    --border-strong: #5a4e3f;
+    --accent: #8c521e;
+    --accent-alt: #963524;
+    --accent-soft: #f0dec8;
+    --accent-ink: #ffffff;
+    --table-frame: #d8ccb8;
+    --table-glass: #fcfaf4;
+    --table-glow: 0 2px 12px rgba(26, 24, 21, 0.08), inset 0 0 0 1px rgba(26, 24, 21, 0.12);
+    --slide-edge: rgba(45, 38, 30, 0.36);
+    --slide-fill: rgba(252, 250, 244, 0.06);
+    --focus-ring: #8c521e;
+    --loop-highlight: #963524;
+    --btn-play-border: #6e441c;
+    --btn-clear-border: #963524;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) {
+    --bg: #0f0d14;
+    --surface: #191622;
+    --surface-2: #242031;
+    --ink: #f1edf8;
+    --muted: #b0a8c2;
+    --border: #332d45;
+    --border-strong: #6b6185;
+    --accent: #c4823d;
+    --accent-alt: #c75a45;
+    --accent-soft: #2c2118;
+    --accent-ink: #ffffff;
+    --table-frame: #231e30;
+    --table-glass: #fffaf0;
+    --table-glow: 0 0 0 1px rgba(255, 248, 232, 0.2), 0 0 36px rgba(255, 238, 205, 0.2), inset 0 0 16px rgba(180, 155, 110, 0.12);
+    --slide-edge: rgba(22, 16, 30, 0.42);
+    --slide-fill: rgba(255, 250, 240, 0.05);
+    --focus-ring: #e0a058;
+    --loop-highlight: #e0a058;
+    --btn-play-border: #c4823d;
+    --btn-clear-border: #c75a45;
+  }
+
+  :root[data-look="gece"] {
+    --bg: #0d0716;
+    --surface: #170f24;
+    --surface-2: #241838;
+    --ink: #f7f2ff;
+    --muted: #b9a8d4;
+    --border: #392757;
+    --border-strong: #ff3fa4;
+    --accent: #ff3fa4;
+    --accent-alt: #3be8ff;
+    --accent-soft: #2c122e;
+    --accent-ink: #0d0716;
+    --table-frame: #221436;
+    --table-glass: #fffaf0;
+    --table-glow: 0 0 0 1px rgba(255, 248, 230, 0.34), 0 0 42px rgba(255, 238, 204, 0.28), 0 0 84px rgba(255, 63, 164, 0.14);
+    --slide-edge: rgba(20, 10, 34, 0.44);
+    --slide-fill: rgba(255, 250, 240, 0.05);
+    --focus-ring: #3be8ff;
+    --loop-highlight: #b6ff3b;
+    --btn-play-border: #3be8ff;
+    --btn-clear-border: #ff9b2f;
+  }
+
+  :root[data-look="gravur"] {
+    --bg: #f2ece0;
+    --surface: #fbf8f1;
+    --surface-2: #e9e0cf;
+    --ink: #1a1815;
+    --muted: #574f45;
+    --border: #cfc4b0;
+    --border-strong: #5a4e3f;
+    --accent: #8c521e;
+    --accent-alt: #963524;
+    --accent-soft: #f0dec8;
+    --accent-ink: #ffffff;
+    --table-frame: #d8ccb8;
+    --table-glass: #fcfaf4;
+    --table-glow: 0 2px 12px rgba(26, 24, 21, 0.08), inset 0 0 0 1px rgba(26, 24, 21, 0.12);
+    --slide-edge: rgba(45, 38, 30, 0.36);
+    --slide-fill: rgba(252, 250, 244, 0.06);
+    --focus-ring: #8c521e;
+    --loop-highlight: #963524;
+    --btn-play-border: #6e441c;
+    --btn-clear-border: #963524;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .page {
+      padding: 20px 24px 40px;
+      gap: 16px;
+    }
+  }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4.8vw, 46px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  button, input[type="range"] {
+    font-family: inherit;
+    font-size: 15px;
+  }
+
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  button:hover {
+    background: var(--surface-2);
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    opacity: 0.92;
+  }
+
+  #btn-play {
+    border-color: var(--btn-play-border);
+  }
+
+  #btn-clear {
+    border-color: var(--btn-clear-border);
+  }
+
+  :root[data-look="gece"] #btn-play {
+    color: #3be8ff;
+  }
+
+  :root[data-look="gece"] #btn-clear {
+    color: #ff9b2f;
+  }
+
+  :root[data-look="gece"] #theme {
+    border-color: #b6ff3b;
+    color: #b6ff3b;
+  }
+
+  /* Hero Light Table */
+  .table-shell {
+    background: var(--table-frame);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #table-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(250px, 46svh, 430px);
+    min-width: 0;
+    border-radius: 8px;
+    background: var(--table-glass);
+    box-shadow: var(--table-glow);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #table-wrap[data-draggable="true"] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  #table-wrap[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  #stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .table-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 2px 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #closing-caption {
+    min-width: 0;
+    flex: 1 1 260px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: #fbf8f1;
+    border: 1.5px solid #bfb29a;
+    color: #2b241d;
+    font-size: 15px;
+    line-height: 1.4;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+
+  #closing-caption[data-decoded="true"] {
+    background: #fffdf7;
+    border: 2px solid #963524;
+    color: #1a1815;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) #closing-caption {
+    background: #1b1428;
+    border-color: #4a3b69;
+    color: #ece6f7;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) #closing-caption[data-decoded="true"] {
+    background: #25193a;
+    border-color: #e0a058;
+    color: #fcfaff;
+  }
+
+  :root[data-look="gece"] #closing-caption {
+    background: #1a0e2e;
+    border-color: #5b3a8c;
+    color: #ede6fa;
+  }
+
+  :root[data-look="gece"] #closing-caption[data-decoded="true"] {
+    background: #23103b;
+    border: 2px solid #b6ff3b;
+    color: #fcfaff;
+  }
+
+  #stack-status {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #3e372e;
+    white-space: nowrap;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) #stack-status,
+  :root[data-look="gece"] #stack-status {
+    color: #d8ccf0;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 210px;
+    min-width: 0;
+  }
+
+  .slider-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .slider-group input[type="range"] {
+    flex: 1 1 100px;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  #rot {
+    accent-color: var(--accent-alt);
+  }
+
+  .slider-group output {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 58px;
+    text-align: right;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 0 1 auto;
+  }
+
+  /* Lower workspace: Detail panel + Tray */
+  .lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (min-width: 700px) {
+    .lower {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  .tray-panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .section-hint {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+
+  @media (max-width: 440px) {
+    #tray {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .slide-card {
+    min-height: 54px;
+    min-width: 0;
+    width: 100%;
+    padding: 8px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .slide-card:hover {
+    background: var(--surface-2);
+  }
+
+  .slide-card[aria-pressed="true"] {
+    border-color: var(--card-accent, var(--accent));
+    background: var(--accent-soft);
+  }
+
+  .slide-card[data-focused="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .slide-card[data-loop-return="true"] {
+    border-color: var(--loop-highlight);
+    box-shadow: 0 0 0 2px var(--loop-highlight);
+  }
+
+  .card-num {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .slide-card[aria-pressed="true"] .card-num {
+    background: var(--card-accent, var(--accent));
+    border-color: var(--card-accent, var(--accent));
+    color: var(--accent-ink);
+  }
+
+  .card-thumb {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    color: var(--card-accent, var(--accent));
+  }
+
+  .card-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .card-loop-tag {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--loop-highlight);
+    color: #0d0716;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  :root[data-look="gravur"] .card-loop-tag,
+  :root:not([data-look]):not([data-theme="dark"]) .card-loop-tag {
+    color: #ffffff;
+  }
+
+  .slide-card[data-loop-return="true"] .card-loop-tag {
+    display: inline-block;
+  }
+
+  /* Detail Reading Panel */
+  #detail {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  @media (min-width: 700px) {
+    #detail {
+      position: sticky;
+      top: 16px;
+    }
+  }
+
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  #detail-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  #detail-state {
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  #detail-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  #detail-body {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  #detail-motif {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="title-block">
+      <h1>Moiré slide deck</h1>
+      <p class="subtitle">Thirteen transparent questions on a light table. Slide 13 decodes the stack.</p>
+    </div>
+    <button id="theme" type="button" aria-pressed="false">Look: Gravür</button>
+  </header>
+
+  <section class="table-shell" aria-label="Light table">
+    <div id="table-wrap" data-draggable="true" data-dragging="false">
+      <svg id="stage" role="img" aria-label="Light table with stacked line-grating slides"></svg>
+    </div>
+    <div class="table-hud">
+      <div id="closing-caption" aria-live="polite" data-decoded="false">Drag slide 13 or align the sliders to decode the hidden shape.</div>
+      <span id="stack-status">4 slides on table</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Decoder alignment controls">
+    <div class="slider-group">
+      <label for="align">Offset</label>
+      <input id="align" type="range" min="-1" max="1" step="0.01" value="0.35">
+      <output id="align-val" for="align">+0.35 P</output>
+    </div>
+    <div class="slider-group">
+      <label for="rot">Angle</label>
+      <input id="rot" type="range" min="-6" max="6" step="0.1" value="3">
+      <output id="rot-val" for="rot">+3.0°</output>
+    </div>
+    <div class="btn-group">
+      <button id="btn-align" class="btn-primary" type="button">Align</button>
+      <button id="btn-play" type="button">Play</button>
+      <button id="btn-clear" type="button">Clear</button>
+    </div>
+  </section>
+
+  <section class="lower" aria-label="Slides and notes">
+    <div class="tray-panel">
+      <div class="section-head">
+        <h2>Slide tray</h2>
+        <span class="section-hint">Tap to lay on or lift off</span>
+      </div>
+      <div id="tray" role="group" aria-label="Thirteen question slides"></div>
+    </div>
+
+    <aside id="detail" aria-label="Focused question details">
+      <div class="detail-meta">
+        <span id="detail-num">Slide 1 of 13</span>
+        <span id="detail-state">On table</span>
+      </div>
+      <h2 id="detail-title">Midnight Gospel: dissonance</h2>
+      <p id="detail-body"></p>
+      <p id="detail-motif"></p>
+    </aside>
+  </section>
+</main>
+
+<script>
+{
+  const SLIDES = [
+    {
+      id: 1,
+      short: "Dissonance",
+      title: "Midnight Gospel: dissonance",
+      summary: "Chaotic psychedelic visuals clash against a calm, unhurried philosophical conversation. That cognitive friction turns the show into a podcast given a nervous system, making philosophy something you experience rather than only hear.",
+      motifLabel: "Motif: podcast waveform inside a cartoon screen",
+      motifType: "screen",
+      geceColor: "#ff3fa4",
+      gravurColor: "#8c521e",
+      pos: { fx: 0.14, fy: 0.27, sf: 0.34 }
+    },
+    {
+      id: 2,
+      short: "Recursion",
+      title: "Midnight Gospel: recursion",
+      summary: "A podcast lives inside a cartoon, inside a simulation, inside worlds that end and restart. Meaning is always mediated through nested layers: you are inside the loop, never standing outside explaining it.",
+      motifLabel: "Motif: nested frames",
+      motifType: "frames",
+      geceColor: "#3be8ff",
+      gravurColor: "#6e441c",
+      pos: { fx: 0.85, fy: 0.74, sf: 0.34 }
+    },
+    {
+      id: 3,
+      short: "Moment of insight",
+      title: "The moment of insight",
+      summary: "Watching an MIT Gödel, Escher, Bach lecture while The Midnight Gospel plays welds two unrelated streams into a single thought. Like overlapping two transparent slides until a hidden shape appears, the brain compresses patterns when the right ingredients meet.",
+      motifLabel: "Motif: two overlapping plates",
+      motifType: "plates",
+      geceColor: "#b6ff3b",
+      gravurColor: "#963524",
+      pos: { fx: 0.85, fy: 0.27, sf: 0.34 }
+    },
+    {
+      id: 4,
+      short: "Strange loop",
+      title: "Hofstadter's strange loop",
+      summary: "A strange loop is a hierarchy that folds back on itself: by moving through levels, you unexpectedly return to where you began. Gödel, Escher, and Bach are linked by form rather than subject—self-reference made logical, visible, and audible.",
+      motifLabel: "Motif: hierarchy folding back",
+      motifType: "hierarchy",
+      geceColor: "#ff9b2f",
+      gravurColor: "#8c521e",
+      pos: { fx: 0.11, fy: 0.52, sf: 0.32 }
+    },
+    {
+      id: 5,
+      short: "Escher (seeing)",
+      title: "Escher: seeing the loop",
+      summary: "Hands drawing one another, figures climbing endlessly in place, and a print swallowing the gallery around it share one principle. Every local patch obeys believable rules of perspective, yet the global whole is impossible.",
+      motifLabel: "Motif: two hands drawing each other",
+      motifType: "hands",
+      geceColor: "#ff5c7c",
+      gravurColor: "#a16628",
+      pos: { fx: 0.89, fy: 0.51, sf: 0.33 }
+    },
+    {
+      id: 6,
+      short: "Gödel (proving)",
+      title: "Gödel: proving the loop",
+      summary: "Gödel numbering lets arithmetic encode and talk about its own proofs, yielding a sentence that says, \"I am not provable in this system.\" True yet unprovable inside the rules, it shows that truth outruns proof and no system can stand outside itself.",
+      motifLabel: "Motif: lattice of numbered cells",
+      motifType: "lattice",
+      geceColor: "#24f0c2",
+      gravurColor: "#963524",
+      pos: { fx: 0.15, fy: 0.75, sf: 0.34 }
+    },
+    {
+      id: 7,
+      short: "Bach (hearing)",
+      title: "Bach: hearing the loop",
+      summary: "Canon per Tonos rises through modulations only to land where it started, one step higher, while the Crab Canon pairs a voice with its own reversal. Return is woven directly into progression so the loop unfolds through time.",
+      motifLabel: "Motif: rising staff of notes",
+      motifType: "staff",
+      geceColor: "#e65cff",
+      gravurColor: "#6e441c",
+      pos: { fx: 0.30, fy: 0.18, sf: 0.30 }
+    },
+    {
+      id: 8,
+      short: "The \"I\" loop",
+      title: "The \"I\" as a strange loop",
+      summary: "One structure wears three costumes—and consciousness wears a fourth. The self is a pattern that models itself and mistakes the model for a little captain inside, yet the observer who noticed the pattern is made of it.",
+      motifLabel: "Motif: outline head with an inner loop",
+      motifType: "headloop",
+      geceColor: "#ffd23f",
+      gravurColor: "#8c521e",
+      pos: { fx: 0.70, fy: 0.19, sf: 0.31 }
+    },
+    {
+      id: 9,
+      short: "Between fields",
+      title: "Insight between disciplines",
+      summary: "A refined discipline grows blind to its founding assumptions, like the walls of a well-lit room fading from sight. Only collision with another field exposes those hidden walls and makes the frame visible.",
+      motifLabel: "Motif: room outline with dashed walls",
+      motifType: "room",
+      geceColor: "#38b6ff",
+      gravurColor: "#963524",
+      pos: { fx: 0.30, fy: 0.82, sf: 0.30 }
+    },
+    {
+      id: 10,
+      short: "Relational meaning",
+      title: "20th-century relational convergence",
+      summary: "Eleven thinkers—Saussure, Wittgenstein, Peirce, Heidegger, Gadamer, Dewey, Mead, Lévi-Strauss, Bateson, Wiener, and Einstein—converged on meaning as relational rather than isolated. That convergence enacts its own insight: a difference that makes a difference.",
+      motifLabel: "Motif: eleven converging rays",
+      motifType: "rays",
+      geceColor: "#7cff4f",
+      gravurColor: "#a16628",
+      pos: { fx: 0.70, fy: 0.81, sf: 0.33 }
+    },
+    {
+      id: 11,
+      short: "Leonardo",
+      title: "Leonardo across domains",
+      summary: "Leonardo carried anatomy into painting, swirling water vortices into braided hair, birds into flying machines, and bodies into mechanics. Seeing one pattern across disciplines yielded extraordinary notebooks—at the price of unfinished works.",
+      motifLabel: "Motif: water vortex curls",
+      motifType: "vortex",
+      geceColor: "#ff6b35",
+      gravurColor: "#8c521e",
+      pos: { fx: 0.24, fy: 0.45, sf: 0.30 }
+    },
+    {
+      id: 12,
+      short: "LLMs & loops",
+      title: "Does the loop apply to an LLM?",
+      summary: "Structurally, a language model exhibits self-reference and layered representation. Yet it lacks continuity over time, embodiment, real stakes, and downward causation—a simulation of strange loops rather than a strange loop that is someone.",
+      motifLabel: "Motif: wireframe head built from tokens",
+      motifType: "tokens",
+      geceColor: "#d94dff",
+      gravurColor: "#963524",
+      pos: { fx: 0.77, fy: 0.56, sf: 0.32 }
+    },
+    {
+      id: 13,
+      short: "Closing (Decoder)",
+      title: "Closing: the inquiry looks at itself",
+      summary: "The thread itself turned out to be a strange loop: a search for one pattern across disciplines that enacted that pattern and curved back to its start. Lay this decoder over the stack and align it to reveal Question 1.",
+      motifLabel: "Decoder grating only — aligns to cancel camouflage and reveal Slide 1",
+      motifType: "decoder",
+      geceColor: "#ff3fa4",
+      gravurColor: "#963524",
+      pos: null
+    }
+  ];
+
+  const PERIOD = 6;
+  const STEP_Y = 3;
+  const CLOSING_LINE = "Sometimes understanding is the structure, looking at itself.";
+
+  const state = {
+    active: new Set([1, 3, 6, 13]),
+    focused: 1,
+    align: 0.35,
+    rot: 3.0,
+    width: 640,
+    height: 360,
+    playing: false,
+    playTimers: [],
+    playRaf: 0,
+    cachedW: 0,
+    cachedH: 0,
+    encodedPath: "",
+    decoderPath: ""
+  };
+
+  const els = {
+    root: document.documentElement,
+    themeBtn: document.getElementById("theme"),
+    tableWrap: document.getElementById("table-wrap"),
+    stage: document.getElementById("stage"),
+    caption: document.getElementById("closing-caption"),
+    stackStatus: document.getElementById("stack-status"),
+    alignInput: document.getElementById("align"),
+    alignVal: document.getElementById("align-val"),
+    rotInput: document.getElementById("rot"),
+    rotVal: document.getElementById("rot-val"),
+    btnAlign: document.getElementById("btn-align"),
+    btnPlay: document.getElementById("btn-play"),
+    btnClear: document.getElementById("btn-clear"),
+    tray: document.getElementById("tray"),
+    detailNum: document.getElementById("detail-num"),
+    detailState: document.getElementById("detail-state"),
+    detailTitle: document.getElementById("detail-title"),
+    detailBody: document.getElementById("detail-body"),
+    detailMotif: document.getElementById("detail-motif")
+  };
+
+  function detectHostDark() {
+    try {
+      const pRoot = window.parent && window.parent !== window
+        ? window.parent.document.documentElement
+        : null;
+      if (pRoot) {
+        const pTheme = pRoot.getAttribute("data-theme");
+        if (pTheme === "dark") return true;
+        if (pTheme === "light") return false;
+      }
+    } catch (_) {}
+    const ownTheme = els.root.getAttribute("data-theme");
+    if (ownTheme === "dark") return true;
+    if (ownTheme === "light") return false;
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function effectiveLook() {
+    const explicit = els.root.getAttribute("data-look");
+    if (explicit === "gece" || explicit === "gravur") return explicit;
+    return detectHostDark() ? "gece" : "gravur";
+  }
+
+  function slideColor(s) {
+    return effectiveLook() === "gece" ? s.geceColor : s.gravurColor;
+  }
+
+  // Smooth low-frequency camouflage field N(x, y): amplitude ~0.52 P, wavelengths ~75-125px
+  function sampleN(x, y) {
+    return (
+      0.24 * Math.sin(y * 0.068 + x * 0.032 + 0.4) +
+      0.17 * Math.sin(y * 0.051 - x * 0.044 + 1.9) +
+      0.11 * Math.cos(y * 0.082 + x * 0.038 - 0.8)
+    );
+  }
+
+  // Compute blurred Q1 silhouette mask M(x, y) once per resize on offscreen canvases
+  function buildMaskField(w, h) {
+    const c1 = document.createElement("canvas");
+    c1.width = w;
+    c1.height = h;
+    const ctx1 = c1.getContext("2d");
+
+    ctx1.fillStyle = "#000000";
+    ctx1.fillRect(0, 0, w, h);
+
+    const isNarrow = w < 480;
+    const cx = w / 2;
+    const cy = h * 0.58;
+    const tvW = isNarrow
+      ? Math.min(w * 0.66, h * 0.86)
+      : Math.min(w * 0.45, h * 0.90);
+    const tvH = tvW * 0.68;
+    const r = tvH * 0.18;
+    const x0 = cx - tvW / 2;
+    const y0 = cy - tvH / 2;
+    const x1 = cx + tvW / 2;
+    const y1 = cy + tvH / 2;
+
+    // Rounded cartoon TV body (white -> phase shift +0.5 P)
+    ctx1.fillStyle = "#ffffff";
+    ctx1.beginPath();
+    ctx1.moveTo(x0 + r, y0);
+    ctx1.lineTo(x1 - r, y0);
+    ctx1.quadraticCurveTo(x1, y0, x1, y0 + r);
+    ctx1.lineTo(x1, y1 - r);
+    ctx1.quadraticCurveTo(x1, y1, x1 - r, y1);
+    ctx1.lineTo(x0 + r, y1);
+    ctx1.quadraticCurveTo(x0, y1, x0, y1 - r);
+    ctx1.lineTo(x0, y0 + r);
+    ctx1.quadraticCurveTo(x0, y0, x0 + r, y0);
+    ctx1.closePath();
+    ctx1.fill();
+
+    // Bold V-shaped cartoon antennae with tip bulbs cleanly inside top margin
+    const antW = Math.max(15, tvW * 0.078);
+    const bulbR = antW * 0.68;
+    const antTopY = Math.max(Math.max(10, Math.round(h * 0.036)) + bulbR + 8, y0 - tvH * 0.28);
+    const antLTipX = cx - tvW * 0.27;
+    const antRTipX = cx + tvW * 0.27;
+    ctx1.strokeStyle = "#ffffff";
+    ctx1.lineWidth = antW;
+    ctx1.lineCap = "round";
+    ctx1.beginPath();
+    ctx1.moveTo(cx - tvW * 0.11, y0 + 4);
+    ctx1.lineTo(antLTipX, antTopY);
+    ctx1.moveTo(cx + tvW * 0.11, y0 + 4);
+    ctx1.lineTo(antRTipX, antTopY);
+    ctx1.stroke();
+
+    ctx1.beginPath();
+    ctx1.arc(antLTipX, antTopY, bulbR, 0, Math.PI * 2);
+    ctx1.arc(antRTipX, antTopY, bulbR, 0, Math.PI * 2);
+    ctx1.fill();
+
+    // Stubby cartoon feet on bottom corners
+    const footH = Math.min(h - y1 - 16, tvH * 0.09);
+    if (footH > 4) {
+      ctx1.lineWidth = Math.max(13, tvW * 0.072);
+      ctx1.beginPath();
+      ctx1.moveTo(cx - tvW * 0.28, y1 - 2);
+      ctx1.lineTo(cx - tvW * 0.32, y1 + footH);
+      ctx1.moveTo(cx + tvW * 0.28, y1 - 2);
+      ctx1.lineTo(cx + tvW * 0.32, y1 + footH);
+      ctx1.stroke();
+    }
+
+    // Bold podcast waveform carved cleanly inside the solid TV bezel (phase shift 0 -> bright glowing cutout)
+    const waveW = Math.max(17, tvH * 0.138);
+    ctx1.strokeStyle = "#000000";
+    ctx1.lineWidth = waveW;
+    ctx1.lineCap = "round";
+    ctx1.lineJoin = "round";
+    ctx1.beginPath();
+    ctx1.moveTo(cx - tvW * 0.38, cy);
+    ctx1.lineTo(cx - tvW * 0.25, cy);
+    ctx1.lineTo(cx - tvW * 0.16, cy + tvH * 0.21);
+    ctx1.lineTo(cx, cy - tvH * 0.23);
+    ctx1.lineTo(cx + tvW * 0.16, cy + tvH * 0.21);
+    ctx1.lineTo(cx + tvW * 0.25, cy);
+    ctx1.lineTo(cx + tvW * 0.38, cy);
+    ctx1.stroke();
+
+    // Blur the composite silhouette by ~0.72 periods (4.3px) for crisp decoding without single-slide seams
+    const c2 = document.createElement("canvas");
+    c2.width = w;
+    c2.height = h;
+    const ctx2 = c2.getContext("2d");
+    ctx2.fillStyle = "#000000";
+    ctx2.fillRect(0, 0, w, h);
+    ctx2.filter = `blur(${(PERIOD * 0.72).toFixed(1)}px)`;
+    ctx2.drawImage(c1, 0, 0);
+
+    return ctx2.getImageData(0, 0, w, h).data;
+  }
+
+  // Generate both shared polyline gratings (encoded = 0.5*M + N, decoder = N only) on resize
+  function ensureGratings(w, h) {
+    if (state.cachedW === w && state.cachedH === h && state.encodedPath && state.decoderPath) {
+      return;
+    }
+    const mask = buildMaskField(w, h);
+    const pad = Math.ceil(Math.max(w, h) * 0.12) + 28;
+    const startX = -Math.ceil(pad / PERIOD) * PERIOD;
+    const endX = w + pad;
+    const yStart = -pad;
+    const yEnd = h + pad;
+
+    const encParts = [];
+    const decParts = [];
+
+    for (let x0 = startX; x0 <= endX; x0 += PERIOD) {
+      const ix = Math.round(x0);
+      const inX = ix >= 0 && ix < w;
+      let encLine = "";
+      let decLine = "";
+      let first = true;
+
+      for (let y = yStart; y <= yEnd; y += STEP_Y) {
+        const n = sampleN(x0, y);
+        let m = 0;
+        if (inX && y >= 0 && y < h) {
+          m = mask[(y * w + ix) * 4] / 255;
+        }
+        const xEnc = x0 + PERIOD * (0.5 * m + n);
+        const xDec = x0 + PERIOD * n;
+        const cmd = first ? "M" : "L";
+        encLine += `${cmd}${xEnc.toFixed(1)} ${y}`;
+        decLine += `${cmd}${xDec.toFixed(1)} ${y}`;
+        first = false;
+      }
+      encParts.push(encLine);
+      decParts.push(decLine);
+    }
+
+    state.encodedPath = encParts.join("");
+    state.decoderPath = decParts.join("");
+    state.cachedW = w;
+    state.cachedH = h;
+  }
+
+  // Expressive SVG line-art motifs in a 0..100 coordinate box
+  function motifMarkup(type, strokeColor, detailed) {
+    const s = strokeColor || "currentColor";
+    const sw = detailed ? "2.8" : "4.2";
+    const fine = detailed ? "1.6" : "2.8";
+    switch (type) {
+      case "screen":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M35 24 L23 9 M65 24 L77 9"/>` +
+          `<circle cx="22" cy="8" r="3" fill="${s}"/>` +
+          `<circle cx="78" cy="8" r="3" fill="${s}"/>` +
+          `<rect x="10" y="24" width="80" height="58" rx="13"/>` +
+          `<rect x="18" y="32" width="52" height="42" rx="7" stroke-width="${fine}"/>` +
+          `<path d="M22 53 L30 53 L35 40 L42 65 L49 36 L56 62 L61 53 L66 53"/>` +
+          `<circle cx="80" cy="43" r="3.5" stroke-width="${fine}"/>` +
+          `<circle cx="80" cy="56" r="3.5" stroke-width="${fine}"/>` +
+          `<path d="M24 82 L20 91 M76 82 L80 91"/>` +
+          `</g>`;
+      case "frames":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round">` +
+          `<rect x="8" y="10" width="84" height="80" rx="4"/>` +
+          `<rect x="19" y="20" width="62" height="60" rx="3" transform="rotate(-2.5 50 50)"/>` +
+          `<rect x="30" y="30" width="40" height="40" rx="2" transform="rotate(3 50 50)"/>` +
+          `<rect x="40" y="40" width="20" height="20" rx="1.5"/>` +
+          `<path d="M8 10 L19 20 M92 10 L81 20 M8 90 L19 80 M92 90 L81 80" stroke-width="${fine}" opacity="0.7"/>` +
+          `</g>`;
+      case "plates":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round">` +
+          `<rect x="10" y="16" width="52" height="54" rx="4"/>` +
+          `<rect x="38" y="30" width="52" height="54" rx="4"/>` +
+          `<path d="M44 36 L56 48 M44 46 L56 58 M44 56 L56 68 M50 36 L56 42" stroke-width="${fine}"/>` +
+          `<circle cx="50" cy="50" r="9" stroke-width="${fine}"/>` +
+          `</g>`;
+      case "hierarchy":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">` +
+          `<rect x="22" y="74" width="56" height="12" rx="3"/>` +
+          `<rect x="27" y="50" width="46" height="12" rx="3"/>` +
+          `<rect x="32" y="26" width="36" height="12" rx="3"/>` +
+          `<path d="M50 74 V62 M50 50 V38" stroke-width="${fine}"/>` +
+          `<path d="M68 32 C88 32 90 80 78 80"/>` +
+          `<path d="M32 32 C12 32 10 80 22 80"/>` +
+          `<path d="M44 18 L50 10 L56 18 M50 10 V26" stroke-width="${fine}"/>` +
+          `</g>`;
+      case "hands":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M8 74 L26 62 L40 50 L49 54 L36 68 L18 82"/>` +
+          `<path d="M26 62 L18 54 L30 46 L40 50" stroke-width="${fine}"/>` +
+          `<path d="M46 52 L57 42" stroke-width="${sw}"/>` +
+          `<path d="M92 26 L74 38 L60 50 L51 46 L64 32 L82 18"/>` +
+          `<path d="M74 38 L82 46 L70 54 L60 50" stroke-width="${fine}"/>` +
+          `<path d="M54 48 L43 58" stroke-width="${sw}"/>` +
+          `<path d="M22 30 C34 18 66 18 78 30 M22 70 C34 82 66 82 78 70" stroke-width="${fine}" stroke-dasharray="4 4"/>` +
+          `</g>`;
+      case "lattice":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round">` +
+          `<rect x="12" y="12" width="76" height="76" rx="3"/>` +
+          `<path d="M37 12 V88 M63 12 V88 M12 37 H88 M12 63 H88" stroke-width="${fine}"/>` +
+          (detailed
+            ? `<g fill="${s}" stroke="none" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">` +
+              `<text x="24.5" y="30">2</text><text x="50" y="30">3</text><text x="75.5" y="30">5</text>` +
+              `<text x="24.5" y="55">7</text><text x="50" y="55">G</text><text x="75.5" y="55">11</text>` +
+              `<text x="24.5" y="81">13</text><text x="50" y="81">17</text><text x="75.5" y="81">19</text>` +
+              `</g>` +
+              `<rect x="40" y="40" width="20" height="20" rx="2" stroke-width="${fine}"/>`
+            : `<circle cx="24" cy="24" r="4" fill="${s}"/><circle cx="50" cy="50" r="4" fill="${s}"/><circle cx="76" cy="76" r="4" fill="${s}"/>`) +
+          `</g>`;
+      case "staff":
+        return `<g fill="none" stroke="${s}" stroke-width="${fine}" stroke-linecap="round">` +
+          `<path d="M8 26 H92 M8 38 H92 M8 50 H92 M8 62 H92 M8 74 H92" opacity="0.72"/>` +
+          `<g stroke-width="${sw}">` +
+          `<ellipse cx="22" cy="68" rx="6" ry="4.5" fill="${s}"/>` +
+          `<path d="M27.5 68 V40"/>` +
+          `<ellipse cx="44" cy="56" rx="6" ry="4.5" fill="${s}"/>` +
+          `<path d="M49.5 56 V28"/>` +
+          `<ellipse cx="66" cy="44" rx="6" ry="4.5" fill="${s}"/>` +
+          `<path d="M71.5 44 V16"/>` +
+          `<path d="M27.5 40 L71.5 16"/>` +
+          `<path d="M78 24 C90 28 90 66 76 70" stroke-dasharray="4 3" stroke-width="${fine}"/>` +
+          `</g></g>`;
+      case "headloop":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M32 88 V76 C22 70 18 58 20 44 C22 24 36 12 54 12 C70 12 80 26 78 44 L86 55 L77 60 C77 72 70 79 58 81 V88"/>` +
+          `<path d="M38 46 C38 30 62 30 62 46 C62 60 44 60 44 47 C44 38 56 38 56 46 C56 51 50 51 50 47"/>` +
+          `<path d="M34 42 L38 47 L43 42" stroke-width="${fine}"/>` +
+          `</g>`;
+      case "room":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round">` +
+          `<rect x="10" y="14" width="80" height="72" stroke-dasharray="8 6"/>` +
+          `<rect x="30" y="32" width="40" height="36" stroke-dasharray="6 5" stroke-width="${fine}"/>` +
+          `<path d="M10 14 L30 32 M90 14 L70 32 M10 86 L30 68 M90 86 L70 68" stroke-dasharray="6 5" stroke-width="${fine}"/>` +
+          `<circle cx="50" cy="50" r="6" stroke-width="${fine}"/>` +
+          `</g>`;
+      case "rays": {
+        let lines = "";
+        for (let i = 0; i < 11; i++) {
+          const a = (i / 11) * Math.PI * 2 - Math.PI / 2;
+          const x2 = (50 + Math.cos(a) * 42).toFixed(1);
+          const y2 = (50 + Math.sin(a) * 42).toFixed(1);
+          lines += `<line x1="50" y1="50" x2="${x2}" y2="${y2}"/>`;
+          if (detailed) {
+            lines += `<circle cx="${x2}" cy="${y2}" r="2.6" fill="${s}"/>`;
+          }
+        }
+        return `<g fill="none" stroke="${s}" stroke-width="${fine}" stroke-linecap="round">${lines}<circle cx="50" cy="50" r="6" fill="${s}"/></g>`;
+      }
+      case "vortex":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round">` +
+          `<path d="M8 32 C30 22 60 22 74 36 C86 48 80 68 62 68 C48 68 44 54 52 46 C59 40 68 44 65 53"/>` +
+          `<path d="M10 52 C28 46 42 58 38 74 C34 86 18 84 18 72 C18 63 27 62 29 70"/>` +
+          `<path d="M18 18 C46 10 78 16 90 36" stroke-width="${fine}"/>` +
+          `<path d="M12 42 C32 34 52 36 62 46" stroke-width="${fine}"/>` +
+          `<path d="M44 82 C62 84 82 78 90 62" stroke-width="${fine}"/>` +
+          `</g>`;
+      case "tokens":
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round">` +
+          `<polygon points="50,10 78,26 84,56 66,86 34,86 16,56 22,26"/>` +
+          `<g stroke-width="${fine}">` +
+          `<rect x="28" y="30" width="18" height="11" rx="2"/>` +
+          `<rect x="54" y="30" width="18" height="11" rx="2"/>` +
+          `<rect x="24" y="48" width="21" height="11" rx="2"/>` +
+          `<rect x="52" y="48" width="23" height="11" rx="2"/>` +
+          `<rect x="36" y="66" width="28" height="10" rx="2"/>` +
+          `<path d="M46 35 H54 M45 53 H52 M50 41 V48 M50 59 V66 M22 26 L28 30 M78 26 L72 30"/>` +
+          `</g></g>`;
+      case "decoder":
+      default:
+        return `<g fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round">` +
+          `<path d="M18 12 Q24 50 18 88 M34 12 Q40 50 34 88 M50 12 Q56 50 50 88 M66 12 Q72 50 66 88 M82 12 Q88 50 82 88"/>` +
+          `</g>`;
+    }
+  }
+
+  // Render the 13 tray cards from SLIDES via map().join('')
+  function renderTray() {
+    els.tray.innerHTML = SLIDES.map((s) => {
+      const pressed = state.active.has(s.id) ? "true" : "false";
+      const focused = state.focused === s.id ? "true" : "false";
+      const color = slideColor(s);
+      const thumb = `<svg class="card-thumb" viewBox="0 0 100 100" aria-hidden="true">${motifMarkup(s.motifType, "currentColor", false)}</svg>`;
+      const loopTag = s.id === 1 ? `<span class="card-loop-tag">13 → 1</span>` : "";
+      return `<button type="button" class="slide-card" data-id="${s.id}" style="--card-accent:${color}" aria-pressed="${pressed}" data-focused="${focused}" data-loop-return="false">` +
+        `<span class="card-num">${s.id}</span>` +
+        thumb +
+        `<span class="card-title">${s.short}</span>` +
+        loopTag +
+        `</button>`;
+    }).join("");
+  }
+
+  function isDecodedNow() {
+    if (!state.active.has(13)) return false;
+    const otherCount = state.active.size - 1;
+    if (otherCount < 3) return false;
+    const modAlign = Math.min(Math.abs(state.align), Math.abs(Math.abs(state.align) - 1));
+    return modAlign <= 0.06 && Math.abs(state.rot) <= 0.5;
+  }
+
+  function renderStage() {
+    const w = Math.max(240, Math.round(state.width));
+    const h = Math.max(200, Math.round(state.height));
+    ensureGratings(w, h);
+
+    const svg = els.stage;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+    const activeBase = SLIDES.filter((s) => s.id !== 13 && state.active.has(s.id));
+    const hasDecoder = state.active.has(13);
+    const marginX = Math.max(10, Math.round(w * 0.028));
+    const marginY = Math.max(10, Math.round(h * 0.036));
+    const sheetW = w - marginX * 2;
+    const sheetH = h - marginY * 2;
+    const strokeW = (PERIOD * 0.49).toFixed(2);
+    const isGece = effectiveLook() === "gece";
+
+    const defs = [
+      `<defs>`,
+      `<path id="g-encoded" d="${state.encodedPath}"/>`,
+      `<path id="g-decoder" d="${state.decoderPath}"/>`,
+      `<clipPath id="clip-glass"><rect x="${marginX}" y="${marginY}" width="${sheetW}" height="${sheetH}" rx="6"/></clipPath>`,
+      `</defs>`
+    ].join("");
+
+    // Corner registration marks on the light table glass
+    const regMarks = `<g stroke="rgba(26,24,21,0.22)" stroke-width="1" fill="none">` +
+      `<path d="M${marginX - 6} ${marginY} H${marginX + 6} M${marginX} ${marginY - 6} V${marginY + 6}"/>` +
+      `<path d="M${w - marginX - 6} ${marginY} H${w - marginX + 6} M${w - marginX} ${marginY - 6} V${marginY + 6}"/>` +
+      `<path d="M${marginX - 6} ${h - marginY} H${marginX + 6} M${marginX} ${h - marginY - 6} V${h - marginY + 6}"/>` +
+      `<path d="M${w - marginX - 6} ${h - marginY} H${w - marginX + 6} M${w - marginX} ${h - marginY - 6} V${h - marginY + 6}"/>` +
+      `</g>`;
+
+    // Stacked base slides 1..12: shared phase-modulated grating (<use href="#g-encoded"/>)
+    const baseGratingLayers = activeBase.map((s, idx) => {
+      const centerShift = idx - (activeBase.length - 1) / 2;
+      const ox = Math.max(-7, Math.min(7, centerShift * 1.4));
+      const oy = Math.max(-6, Math.min(6, centerShift * 1.05));
+      const isFocused = state.focused === s.id;
+      return `<g data-slide-grating="${s.id}">` +
+        `<rect x="${(marginX + ox).toFixed(1)}" y="${(marginY + oy).toFixed(1)}" width="${sheetW}" height="${sheetH}" rx="5" fill="var(--slide-fill)" stroke="var(--slide-edge)" stroke-width="${isFocused ? 1.5 : 0.9}"/>` +
+        `<g clip-path="url(#clip-glass)" stroke="#111111" stroke-width="${strokeW}" stroke-opacity="0.40" stroke-linejoin="round" fill="none">` +
+        `<use href="#g-encoded"/>` +
+        `</g>` +
+        `</g>`;
+    }).join("");
+
+    // Slide 13 decoder grating (same camouflage N, no mask M)
+    let decoderLayer = "";
+    if (hasDecoder) {
+      const dx = state.align * PERIOD;
+      const cx = w / 2;
+      const cy = h / 2;
+      const tx = `translate(${dx.toFixed(2)}, 0) rotate(${state.rot.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`;
+      const decColor = slideColor(SLIDES[12]);
+      decoderLayer = `<g id="slide-13-layer" transform="${tx}">` +
+        `<rect x="${marginX}" y="${marginY}" width="${sheetW}" height="${sheetH}" rx="5" fill="rgba(255,255,255,0.03)" stroke="${decColor}" stroke-width="1.8" stroke-dasharray="7 4"/>` +
+        `<g clip-path="url(#clip-glass)" stroke="#111111" stroke-width="${(PERIOD * 0.50).toFixed(2)}" stroke-opacity="0.90" stroke-linejoin="round" fill="none">` +
+        `<use href="#g-decoder"/>` +
+        `</g>` +
+        `<rect x="${(w - marginX - 30).toFixed(1)}" y="${(marginY + 5).toFixed(1)}" width="24" height="18" rx="4" fill="${isGece ? "#140920" : "#fcfaf4"}" fill-opacity="0.92" stroke="${decColor}" stroke-width="1.2"/>` +
+        `<text x="${(w - marginX - 18).toFixed(1)}" y="${(marginY + 18).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700" fill="${decColor}">13</text>` +
+        `</g>`;
+    }
+
+    // Bold collage motifs + crisp slide number tabs rendered over the gratings so colors stay vivid even under Slide 13
+    const motifLayers = activeBase.map((s, idx) => {
+      const centerShift = idx - (activeBase.length - 1) / 2;
+      const ox = Math.max(-7, Math.min(7, centerShift * 1.4));
+      const oy = Math.max(-6, Math.min(6, centerShift * 1.05));
+      const mColor = slideColor(s);
+      const isFocused = state.focused === s.id;
+
+      // Motif sized 25-40% of table height on desktop, tucked cleanly to flanks on 375px narrow screens
+      const isNarrow = w < 480;
+      const rawSize = h * s.pos.sf * (isNarrow ? 0.80 : 1);
+      const mSize = Math.max(54, Math.min(rawSize, w * (isNarrow ? 0.21 : 0.27)));
+      const fxAdj = isNarrow ? (s.pos.fx < 0.5 ? Math.min(s.pos.fx, 0.15) : Math.max(s.pos.fx, 0.85)) : s.pos.fx;
+      const mx = Math.max(marginX + 5, Math.min(w - marginX - mSize - 5, fxAdj * w - mSize / 2 + ox * 0.6));
+      const my = Math.max(marginY + 5, Math.min(h - marginY - mSize - 5, s.pos.fy * h - mSize / 2 + oy * 0.6));
+      const scale = mSize / 100;
+      const motifOp = isFocused ? "1" : "0.90";
+
+      // Slide number tab along upper/lower acetate rim with crisp pill backing
+      const tabX = marginX + ox + 10 + ((s.id - 1) % 6) * Math.min(36, (sheetW - 44) / 6);
+      const tabTop = s.id <= 6 ? marginY + oy + 5 : marginY + oy + sheetH - 23;
+      const tabBg = isGece ? "#140920" : "#fcfaf4";
+
+      // Dark cel-ink keyline under psychedelic neon in Gece; soft paper halo in Gravür
+      const keyline = isGece
+        ? `<g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) scale(${scale.toFixed(3)})" opacity="0.88">${motifMarkup(s.motifType, "#140920", true).replace(/stroke-width="2\.8"/g, 'stroke-width="6.4"').replace(/stroke-width="1\.6"/g, 'stroke-width="4.4"')}</g>`
+        : `<g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) scale(${scale.toFixed(3)})" opacity="0.72">${motifMarkup(s.motifType, "#fcfaf4", true).replace(/stroke-width="2\.8"/g, 'stroke-width="6.0"').replace(/stroke-width="1\.6"/g, 'stroke-width="4.0"')}</g>`;
+
+      return `<g data-slide-motif="${s.id}">` +
+        keyline +
+        `<g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) scale(${scale.toFixed(3)})" opacity="${motifOp}">` +
+        motifMarkup(s.motifType, mColor, true) +
+        `</g>` +
+        `<rect x="${tabX.toFixed(1)}" y="${tabTop.toFixed(1)}" width="24" height="18" rx="4" fill="${tabBg}" fill-opacity="0.92" stroke="${mColor}" stroke-width="${isFocused ? 1.5 : 1}"/>` +
+        `<text x="${(tabX + 12).toFixed(1)}" y="${(tabTop + 13).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700" fill="${mColor}">${s.id}</text>` +
+        `</g>`;
+    }).join("");
+
+    const emptyNotice = activeBase.length === 0 && !hasDecoder
+      ? `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" font-size="16" fill="#574f45">Tap slides below to place them on the light table.</text>`
+      : "";
+
+    svg.innerHTML = defs + regMarks + baseGratingLayers + decoderLayer + motifLayers + emptyNotice;
+    updateDecoderTransform();
+  }
+
+  function updateDecoderTransform() {
+    const layer = document.getElementById("slide-13-layer");
+    if (layer) {
+      const dx = state.align * PERIOD;
+      const cx = state.width / 2;
+      const cy = state.height / 2;
+      layer.setAttribute("transform", `translate(${dx.toFixed(2)}, 0) rotate(${state.rot.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+    }
+    syncUI();
+  }
+
+  function syncUI() {
+    els.alignInput.value = state.align.toFixed(2);
+    const signA = state.align > 0.004 ? "+" : "";
+    els.alignVal.textContent = `${signA}${state.align.toFixed(2)} P`;
+
+    els.rotInput.value = state.rot.toFixed(1);
+    const signR = state.rot > 0.04 ? "+" : "";
+    els.rotVal.textContent = `${signR}${state.rot.toFixed(1)}°`;
+
+    const has13 = state.active.has(13);
+    els.tableWrap.setAttribute("data-draggable", has13 ? "true" : "false");
+
+    const count = state.active.size;
+    els.stackStatus.textContent = count === 1 ? "1 slide on table" : `${count} slides on table`;
+
+    const decoded = isDecodedNow();
+    els.caption.setAttribute("data-decoded", decoded ? "true" : "false");
+    if (decoded) {
+      els.caption.textContent = CLOSING_LINE;
+    } else if (!has13) {
+      els.caption.textContent = "Lay slide 13 (decoder) over at least 3 slides to decode the stack.";
+    } else if (state.active.size - 1 < 3) {
+      els.caption.textContent = "Add at least 3 question slides under slide 13, then align to decode.";
+    } else {
+      els.caption.textContent = "Misaligned: drag slide 13 horizontally or use Align to reveal the hidden shape.";
+    }
+
+    const cards = els.tray.querySelectorAll(".slide-card");
+    cards.forEach((btn) => {
+      const id = Number(btn.getAttribute("data-id"));
+      const s = SLIDES[id - 1];
+      btn.style.setProperty("--card-accent", slideColor(s));
+      btn.setAttribute("aria-pressed", state.active.has(id) ? "true" : "false");
+      btn.setAttribute("data-focused", state.focused === id ? "true" : "false");
+      btn.setAttribute("data-loop-return", decoded && id === 1 ? "true" : "false");
+    });
+
+    const slide = SLIDES.find((s) => s.id === state.focused) || SLIDES[0];
+    els.detailNum.textContent = `Slide ${slide.id} of 13`;
+    els.detailNum.style.color = slideColor(slide);
+    els.detailState.textContent = state.active.has(slide.id) ? "On table" : "In tray";
+    els.detailTitle.textContent = slide.title;
+    els.detailBody.textContent = slide.summary;
+    els.detailMotif.textContent = slide.motifLabel;
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    state.playTimers.forEach((t) => clearTimeout(t));
+    state.playTimers = [];
+    if (state.playRaf) {
+      cancelAnimationFrame(state.playRaf);
+      state.playRaf = 0;
+    }
+    els.btnPlay.textContent = "Play";
+  }
+
+  function startPlayback() {
+    if (state.playing) {
+      stopPlayback();
+      return;
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      state.active = new Set(SLIDES.map((s) => s.id));
+      state.focused = 13;
+      state.align = 0;
+      state.rot = 0;
+      renderStage();
+      return;
+    }
+
+    state.playing = true;
+    els.btnPlay.textContent = "Stop";
+    state.active.clear();
+    state.align = 0.42;
+    state.rot = 4.2;
+    renderStage();
+
+    for (let i = 1; i <= 12; i++) {
+      const timer = setTimeout(() => {
+        if (!state.playing) return;
+        state.active.add(i);
+        state.focused = i;
+        renderStage();
+      }, (i - 1) * 340 + 80);
+      state.playTimers.push(timer);
+    }
+
+    const lay13Timer = setTimeout(() => {
+      if (!state.playing) return;
+      state.active.add(13);
+      state.focused = 13;
+      state.align = 0.42;
+      state.rot = 4.2;
+      renderStage();
+
+      const alignTimer = setTimeout(() => {
+        if (!state.playing) return;
+        const startA = state.align;
+        const startR = state.rot;
+        const dur = 1900;
+        const t0 = performance.now();
+
+        const step = (now) => {
+          if (!state.playing) return;
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          state.align = startA * (1 - ease);
+          state.rot = startR * (1 - ease);
+          updateDecoderTransform();
+          if (p < 1) {
+            state.playRaf = requestAnimationFrame(step);
+          } else {
+            state.align = 0;
+            state.rot = 0;
+            updateDecoderTransform();
+            stopPlayback();
+          }
+        };
+        state.playRaf = requestAnimationFrame(step);
+      }, 450);
+      state.playTimers.push(alignTimer);
+    }, 12 * 340 + 220);
+    state.playTimers.push(lay13Timer);
+  }
+
+  function syncThemeButton() {
+    const look = effectiveLook();
+    els.themeBtn.textContent = look === "gece" ? "Look: Gece" : "Look: Gravür";
+    els.themeBtn.setAttribute("aria-pressed", look === "gece" ? "true" : "false");
+  }
+
+  let userOverrodeLook = false;
+
+  els.themeBtn.addEventListener("click", () => {
+    userOverrodeLook = true;
+    const next = effectiveLook() === "gece" ? "gravur" : "gece";
+    els.root.setAttribute("data-look", next);
+    syncThemeButton();
+    renderStage();
+  });
+
+  els.tray.addEventListener("click", (e) => {
+    const btn = e.target.closest(".slide-card");
+    if (!btn) return;
+    stopPlayback();
+    const id = Number(btn.getAttribute("data-id"));
+    if (state.active.has(id)) {
+      state.active.delete(id);
+    } else {
+      state.active.add(id);
+    }
+    state.focused = id;
+    renderStage();
+  });
+
+  els.alignInput.addEventListener("input", () => {
+    stopPlayback();
+    state.align = parseFloat(els.alignInput.value);
+    updateDecoderTransform();
+  });
+
+  els.rotInput.addEventListener("input", () => {
+    stopPlayback();
+    state.rot = parseFloat(els.rotInput.value);
+    updateDecoderTransform();
+  });
+
+  els.btnAlign.addEventListener("click", () => {
+    stopPlayback();
+    if (!state.active.has(13)) {
+      state.active.add(13);
+      state.focused = 13;
+      state.align = 0;
+      state.rot = 0;
+      renderStage();
+    } else {
+      state.align = 0;
+      state.rot = 0;
+      updateDecoderTransform();
+    }
+  });
+
+  els.btnPlay.addEventListener("click", startPlayback);
+
+  els.btnClear.addEventListener("click", () => {
+    stopPlayback();
+    state.active.clear();
+    renderStage();
+  });
+
+  let dragPointerId = null;
+  let dragStartX = 0;
+  let dragStartAlign = 0;
+
+  els.tableWrap.addEventListener("pointerdown", (e) => {
+    if (!state.active.has(13)) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    stopPlayback();
+    dragPointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartAlign = state.align;
+    els.tableWrap.setAttribute("data-dragging", "true");
+    els.tableWrap.setPointerCapture(e.pointerId);
+  });
+
+  els.tableWrap.addEventListener("pointermove", (e) => {
+    if (dragPointerId !== e.pointerId) return;
+    const dx = e.clientX - dragStartX;
+    const next = Math.max(-1, Math.min(1, dragStartAlign + dx / 110));
+    state.align = Math.round(next * 100) / 100;
+    updateDecoderTransform();
+  });
+
+  function endDrag(e) {
+    if (dragPointerId !== e.pointerId) return;
+    dragPointerId = null;
+    els.tableWrap.setAttribute("data-dragging", "false");
+    if (els.tableWrap.hasPointerCapture(e.pointerId)) {
+      els.tableWrap.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  els.tableWrap.addEventListener("pointerup", endDrag);
+  els.tableWrap.addEventListener("pointercancel", endDrag);
+
+  const ro = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const cr = entry.contentRect;
+      if (cr.width > 0 && cr.height > 0) {
+        const nw = Math.round(cr.width);
+        const nh = Math.round(cr.height);
+        if (nw !== state.width || nh !== state.height) {
+          state.width = nw;
+          state.height = nh;
+          renderStage();
+        }
+      }
+    }
+  });
+  ro.observe(els.tableWrap);
+
+  function syncFromHostTheme() {
+    if (userOverrodeLook) return;
+    if (detectHostDark()) {
+      els.root.setAttribute("data-look", "gece");
+    } else if (els.root.getAttribute("data-look")) {
+      els.root.removeAttribute("data-look");
+    }
+    syncThemeButton();
+    renderStage();
+  }
+
+  try {
+    const pRoot = window.parent && window.parent !== window
+      ? window.parent.document.documentElement
+      : null;
+    if (pRoot && typeof MutationObserver !== "undefined") {
+      const pMo = new MutationObserver(syncFromHostTheme);
+      pMo.observe(pRoot, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+  } catch (_) {}
+
+  if (!els.root.getAttribute("data-look") && detectHostDark()) {
+    els.root.setAttribute("data-look", "gece");
+  }
+  syncThemeButton();
+  renderTray();
+  const rect = els.tableWrap.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    state.width = Math.round(rect.width);
+    state.height = Math.round(rect.height);
+  }
+  renderStage();
+}
+</script>
+</body>
+</html>

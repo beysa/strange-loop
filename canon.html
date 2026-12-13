@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crab-canon score</title>
+<meta name="claude:search" content="An interactive two-voice musical score visualizing a thirteen-question inquiry into strange loops as a Bach-style crab canon and rising Canon per Tonos. The upper staff plays questions 1 through 13 across seven motif pitch rows while the lower staff plays the same material backward and inverted from 13 to 1, pairing symmetric questions across a central hinge at Bach (question 7). Web Audio playback loops past measure 13 back to measure 1 transposed one scale step higher each cycle, accompanied by the full thirteen-question motif tagging table.">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f2ece0;
+    --surface: #fbf8f1;
+    --surface-2: #e9e0cf;
+    --ink: #1a1815;
+    --muted: #574f45;
+    --border: #cfc4b0;
+    --border-strong: #5a4e3f;
+    --accent: #8c521e;
+    --accent-alt: #963524;
+    --accent-soft: #f0dec8;
+    --accent-ink: #ffffff;
+    --table-frame: #d8ccb8;
+    --table-glass: #fcfaf4;
+    --table-glow: 0 2px 12px rgba(26, 24, 21, 0.08), inset 0 0 0 1px rgba(26, 24, 21, 0.12);
+    --focus-ring: #8c521e;
+    --loop-highlight: #963524;
+    --btn-play-border: #6e441c;
+    --btn-clear-border: #963524;
+    --score-bg: #fcfaf4;
+    --staff-line: rgba(26, 24, 21, 0.34);
+    --bar-line: rgba(26, 24, 21, 0.24);
+    --upper-note: #1a1815;
+    --lower-note: #8c521e;
+    --active-note: #963524;
+    --tie-faint: rgba(140, 82, 30, 0.24);
+    --tie-mid: rgba(140, 82, 30, 0.50);
+    --tie-active: #963524;
+    --playhead-fill: rgba(150, 53, 36, 0.11);
+    --playhead-stroke: #963524;
+    --mirror-fill: rgba(140, 82, 30, 0.08);
+    --hinge-color: #963524;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) {
+    --bg: #0d0716;
+    --surface: #170f24;
+    --surface-2: #241838;
+    --ink: #f7f2ff;
+    --muted: #b9a8d4;
+    --border: #392757;
+    --border-strong: #ff3fa4;
+    --accent: #ff3fa4;
+    --accent-alt: #3be8ff;
+    --accent-soft: #2c122e;
+    --accent-ink: #0d0716;
+    --table-frame: #221436;
+    --table-glass: #12091f;
+    --table-glow: 0 0 0 1px rgba(255, 63, 164, 0.28), 0 0 38px rgba(59, 232, 255, 0.14), inset 0 0 22px rgba(255, 63, 164, 0.08);
+    --focus-ring: #3be8ff;
+    --loop-highlight: #b6ff3b;
+    --btn-play-border: #3be8ff;
+    --btn-clear-border: #ff9b2f;
+    --score-bg: #12091f;
+    --staff-line: rgba(236, 224, 255, 0.28);
+    --bar-line: rgba(236, 224, 255, 0.18);
+    --upper-note: #3be8ff;
+    --lower-note: #ff9b2f;
+    --active-note: #ff3fa4;
+    --tie-faint: rgba(255, 63, 164, 0.22);
+    --tie-mid: rgba(59, 232, 255, 0.48);
+    --tie-active: #b6ff3b;
+    --playhead-fill: rgba(255, 63, 164, 0.18);
+    --playhead-stroke: #ff3fa4;
+    --mirror-fill: rgba(59, 232, 255, 0.12);
+    --hinge-color: #b6ff3b;
+  }
+
+  :root[data-look="gece"] {
+    --bg: #0d0716;
+    --surface: #170f24;
+    --surface-2: #241838;
+    --ink: #f7f2ff;
+    --muted: #b9a8d4;
+    --border: #392757;
+    --border-strong: #ff3fa4;
+    --accent: #ff3fa4;
+    --accent-alt: #3be8ff;
+    --accent-soft: #2c122e;
+    --accent-ink: #0d0716;
+    --table-frame: #221436;
+    --table-glass: #12091f;
+    --table-glow: 0 0 0 1px rgba(255, 63, 164, 0.28), 0 0 38px rgba(59, 232, 255, 0.14), inset 0 0 22px rgba(255, 63, 164, 0.08);
+    --focus-ring: #3be8ff;
+    --loop-highlight: #b6ff3b;
+    --btn-play-border: #3be8ff;
+    --btn-clear-border: #ff9b2f;
+    --score-bg: #12091f;
+    --staff-line: rgba(236, 224, 255, 0.28);
+    --bar-line: rgba(236, 224, 255, 0.18);
+    --upper-note: #3be8ff;
+    --lower-note: #ff9b2f;
+    --active-note: #ff3fa4;
+    --tie-faint: rgba(255, 63, 164, 0.22);
+    --tie-mid: rgba(59, 232, 255, 0.48);
+    --tie-active: #b6ff3b;
+    --playhead-fill: rgba(255, 63, 164, 0.18);
+    --playhead-stroke: #ff3fa4;
+    --mirror-fill: rgba(59, 232, 255, 0.12);
+    --hinge-color: #b6ff3b;
+  }
+
+  :root[data-look="gravur"] {
+    --bg: #f2ece0;
+    --surface: #fbf8f1;
+    --surface-2: #e9e0cf;
+    --ink: #1a1815;
+    --muted: #574f45;
+    --border: #cfc4b0;
+    --border-strong: #5a4e3f;
+    --accent: #8c521e;
+    --accent-alt: #963524;
+    --accent-soft: #f0dec8;
+    --accent-ink: #ffffff;
+    --table-frame: #d8ccb8;
+    --table-glass: #fcfaf4;
+    --table-glow: 0 2px 12px rgba(26, 24, 21, 0.08), inset 0 0 0 1px rgba(26, 24, 21, 0.12);
+    --focus-ring: #8c521e;
+    --loop-highlight: #963524;
+    --btn-play-border: #6e441c;
+    --btn-clear-border: #963524;
+    --score-bg: #fcfaf4;
+    --staff-line: rgba(26, 24, 21, 0.34);
+    --bar-line: rgba(26, 24, 21, 0.24);
+    --upper-note: #1a1815;
+    --lower-note: #8c521e;
+    --active-note: #963524;
+    --tie-faint: rgba(140, 82, 30, 0.24);
+    --tie-mid: rgba(140, 82, 30, 0.50);
+    --tie-active: #963524;
+    --playhead-fill: rgba(150, 53, 36, 0.11);
+    --playhead-stroke: #963524;
+    --mirror-fill: rgba(140, 82, 30, 0.08);
+    --hinge-color: #963524;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 16px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .page {
+      padding: 20px 24px 44px;
+      gap: 16px;
+    }
+  }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4.8vw, 46px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  .interpretive-note {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  button, input[type="range"] {
+    font-family: inherit;
+    font-size: 15px;
+  }
+
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  button:hover {
+    background: var(--surface-2);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    opacity: 0.92;
+  }
+
+  #mute {
+    border-color: var(--btn-clear-border);
+  }
+
+  #reset-loop {
+    border-color: var(--btn-play-border);
+  }
+
+  :root[data-look="gece"] #play,
+  :root[data-theme="dark"]:not([data-look]) #play {
+    background: #ff3fa4;
+    border-color: #ff3fa4;
+    color: #0d0716;
+  }
+
+  :root[data-look="gece"] #play:hover,
+  :root[data-theme="dark"]:not([data-look]) #play:hover {
+    background: #ff5cb3;
+    border-color: #ff5cb3;
+    opacity: 1;
+  }
+
+  :root[data-look="gece"] #theme {
+    border-color: #b6ff3b;
+    color: #b6ff3b;
+  }
+
+  :root[data-look="gece"] #mute {
+    color: #ff9b2f;
+  }
+
+  :root[data-look="gece"] #reset-loop {
+    color: #3be8ff;
+  }
+
+  /* Hero Score Frame */
+  .score-shell {
+    background: var(--table-frame);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #score-wrap {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    border-radius: 8px;
+    background: var(--table-glass);
+    box-shadow: var(--table-glow);
+    overflow: hidden;
+  }
+
+  #stage {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .measure-hit {
+    cursor: pointer;
+  }
+
+  .score-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 2px 2px;
+  }
+
+  #pair-caption {
+    min-width: 0;
+    flex: 1 1 280px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: #fffdf7;
+    border: 1.5px solid #963524;
+    color: #1a1815;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) #pair-caption {
+    background: #20172f;
+    border-color: #e0a058;
+    color: #f7f2ff;
+  }
+
+  :root[data-look="gece"] #pair-caption {
+    background: #23103b;
+    border: 2px solid #b6ff3b;
+    color: #fcfaff;
+  }
+
+  .loop-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  #loop-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--loop-highlight);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  #pitch-readout {
+    color: #3e372e;
+    white-space: nowrap;
+  }
+
+  :root[data-theme="dark"]:not([data-look]) #pitch-readout,
+  :root[data-look="gece"] #pitch-readout {
+    color: #d8ccf0;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 0 1 auto;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 210px;
+    min-width: 0;
+  }
+
+  .slider-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .slider-group input[type="range"] {
+    flex: 1 1 110px;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--accent-alt);
+    cursor: pointer;
+  }
+
+  .slider-group output {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 64px;
+    text-align: right;
+  }
+
+  /* Voice Pair Inspector */
+  .pair-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 660px) {
+    .pair-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  .voice-card {
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .voice-card.upper-card {
+    border-left: 4px solid var(--upper-note);
+  }
+
+  .voice-card.lower-card {
+    border-left: 4px solid var(--lower-note);
+  }
+
+  .voice-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .voice-role {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .voice-card h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .voice-card p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .voice-motifs {
+    font-size: 14px;
+    color: var(--muted);
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Legend + Tagging Table */
+  .table-section {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 21px;
+  }
+
+  .legend {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 620px;
+  }
+
+  th, td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 13px;
+    background: var(--surface-2);
+  }
+
+  th.motif-col, td.motif-cell {
+    text-align: center;
+    font-family: var(--font-mono);
+    width: 44px;
+  }
+
+  td.q-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    width: 30px;
+    color: var(--accent);
+  }
+
+  td.q-name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td.q-reason {
+    color: var(--muted);
+    font-size: 14px;
+    min-width: 210px;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  tbody tr[data-active="upper"] {
+    background: var(--playhead-fill);
+  }
+
+  tbody tr[data-active="lower"] {
+    background: var(--mirror-fill);
+  }
+
+  tbody tr[data-active="hinge"] {
+    background: var(--accent-soft);
+  }
+
+  .dot-2 {
+    color: var(--active-note);
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .dot-1 {
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .dot-0 {
+    color: var(--muted);
+    opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="title-block">
+      <h1>Crab-canon score</h1>
+      <p class="subtitle">Upper voice plays questions 1 to 13; lower voice answers backward and upside down from 13 to 1, rising one step on every loop.</p>
+      <p class="interpretive-note">Pairing question i with 14−i is an interpretive reading of the thread, not a fixed property of the original questions.</p>
+    </div>
+    <button id="theme" type="button" aria-pressed="false">Look: Gravür</button>
+  </header>
+
+  <section class="score-shell" aria-label="Interactive crab-canon musical score">
+    <div id="score-wrap">
+      <svg id="stage" role="img" aria-label="Two-staff crab-canon score for thirteen questions"></svg>
+    </div>
+    <div class="score-hud">
+      <div id="pair-caption" aria-live="polite"></div>
+      <div class="loop-meta">
+        <span id="loop-badge">Loop 1 · D Dorian</span>
+        <span id="pitch-readout">Self-reference: D4 (293.7 Hz)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Playback controls">
+    <div class="btn-group">
+      <button id="play" class="btn-primary" type="button" aria-pressed="false">Play</button>
+      <button id="mute" type="button" aria-pressed="false">Mute</button>
+      <button id="reset-loop" type="button">Reset</button>
+    </div>
+    <div class="slider-group">
+      <label for="tempo">Tempo</label>
+      <input id="tempo" type="range" min="48" max="136" step="2" value="82">
+      <output id="tempo-val" for="tempo">82 BPM</output>
+    </div>
+  </section>
+
+  <section class="pair-grid" aria-label="Current paired questions">
+    <article class="voice-card upper-card" id="upper-card">
+      <div class="voice-head">
+        <span class="voice-role" id="upper-role">Upper voice · Measure 7</span>
+        <span id="upper-tag">Question 7</span>
+      </div>
+      <h2 id="upper-title"></h2>
+      <p id="upper-summary"></p>
+      <div class="voice-motifs" id="upper-motifs"></div>
+    </article>
+
+    <article class="voice-card lower-card" id="lower-card">
+      <div class="voice-head">
+        <span class="voice-role" id="lower-role">Lower voice (retrograde, inverted)</span>
+        <span id="lower-tag">Question 7</span>
+      </div>
+      <h2 id="lower-title"></h2>
+      <p id="lower-summary"></p>
+      <div class="voice-motifs" id="lower-motifs"></div>
+    </article>
+  </section>
+
+  <section class="table-section" aria-label="How the motifs were tagged">
+    <div class="section-head">
+      <h2>How the motifs were tagged</h2>
+      <span class="legend">● central (2)  ○ present (1)  · absent (0)</span>
+    </div>
+    <div class="table-scroll">
+      <table id="tag-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Question</th>
+            <th class="motif-col" title="Self-reference (D)">Self</th>
+            <th class="motif-col" title="Recursion and levels (E)">Rec</th>
+            <th class="motif-col" title="Insight (F)">Ins</th>
+            <th class="motif-col" title="Frame (G)">Frm</th>
+            <th class="motif-col" title="Relation (A)">Rel</th>
+            <th class="motif-col" title="Observer (B)">Obs</th>
+            <th class="motif-col" title="Cost or limit (C)">Cost</th>
+            <th>One-line reason</th>
+          </tr>
+        </thead>
+        <tbody id="tag-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const MOTIFS = [
+    { key: "self", label: "self-reference", short: "Self" },
+    { key: "rec", label: "recursion/levels", short: "Rec" },
+    { key: "ins", label: "insight", short: "Ins" },
+    { key: "frm", label: "frame", short: "Frm" },
+    { key: "rel", label: "relation", short: "Rel" },
+    { key: "obs", label: "observer", short: "Obs" },
+    { key: "cost", label: "cost/limit", short: "Cost" }
+  ];
+
+  // Extended D Dorian scale (pitch rows 0..12) for 7 motifs + up to 6 rising Canon per Tonos loops
+  const SCALE = [
+    { name: "D4", hz: 293.66 },
+    { name: "E4", hz: 329.63 },
+    { name: "F4", hz: 349.23 },
+    { name: "G4", hz: 392.00 },
+    { name: "A4", hz: 440.00 },
+    { name: "B4", hz: 493.88 },
+    { name: "C5", hz: 523.25 },
+    { name: "D5", hz: 587.33 },
+    { name: "E5", hz: 659.25 },
+    { name: "F5", hz: 698.46 },
+    { name: "G5", hz: 783.99 },
+    { name: "A5", hz: 880.00 },
+    { name: "B5", hz: 987.77 }
+  ];
+
+  const MAX_LOOPS = 6;
+  const STEP_WORDS = ["D Dorian", "one step higher", "two steps higher", "three steps higher", "four steps higher", "five steps higher"];
+
+  const PAIR_CAPTIONS = {
+    1: "1 ↔ 13: the cartoon that started it ↔ the inquiry looking at itself (start and end).",
+    2: "2 ↔ 12: simulation inside a simulation ↔ the LLM as \"a simulation of strange loops\".",
+    3: "3 ↔ 11: two fields welding into one insight ↔ Leonardo carrying anatomy into painting, water into hair.",
+    4: "4 ↔ 10: one idea linking three makers ↔ eleven thinkers converging on relational meaning.",
+    5: "5 ↔ 9: Escher, where frame and picture swap ↔ the hidden frame of a discipline seen from outside.",
+    6: "6 ↔ 8: Gödel's sentence that talks about itself ↔ the \"I\" as a pattern that models itself.",
+    7: "7 (hinge): Bach, the crab canon itself — the palindrome's centre and its own mirror."
+  };
+
+  // 13 questions with honest 0/1/2 motif tagging [self, rec, ins, frm, rel, obs, cost]
+  const QUESTIONS = [
+    {
+      id: 1,
+      short: "Dissonance",
+      cue: "Gospel",
+      title: "Midnight Gospel: dissonance",
+      summary: "Chaotic psychedelic visuals clash against a calm philosophical conversation, creating cognitive friction—a podcast given a nervous system.",
+      tags: [0, 1, 1, 1, 1, 1, 0],
+      reason: "Visual-verbal clash creates embodied friction and mediated experience."
+    },
+    {
+      id: 2,
+      short: "Recursion",
+      cue: "Recur",
+      title: "Midnight Gospel: recursion",
+      summary: "A podcast inside a cartoon inside a simulation of worlds that collapse and restart: you are inside the loop, never outside explaining it.",
+      tags: [1, 2, 0, 2, 0, 1, 0],
+      reason: "Nested simulations and restarting worlds place the viewer inside the frame."
+    },
+    {
+      id: 3,
+      short: "Insight",
+      cue: "Insight",
+      title: "The moment of insight",
+      summary: "Watching an MIT GEB lecture while Midnight Gospel plays welds two streams into one thought, like overlapping two slides until a shape appears.",
+      tags: [0, 0, 2, 1, 2, 0, 0],
+      reason: "Overlapping two unrelated streams compresses a hidden pattern into insight."
+    },
+    {
+      id: 4,
+      short: "Strange loop",
+      cue: "Loop",
+      title: "Hofstadter's strange loop",
+      summary: "A hierarchy folding back on itself links Gödel, Escher, and Bach by shared form rather than subject: self-reference made logical, visible, and audible.",
+      tags: [2, 2, 0, 0, 2, 0, 0],
+      reason: "Levels folding back unite three makers through shared self-referential form."
+    },
+    {
+      id: 5,
+      short: "Escher",
+      cue: "Escher",
+      title: "Escher (seeing it)",
+      summary: "Drawing Hands, endlessly climbing monks, and Print Gallery—where the print swallows the gallery—are locally believable yet globally impossible.",
+      tags: [2, 1, 0, 2, 0, 1, 1],
+      reason: "Local realism builds impossible loops where picture and gallery frame swap."
+    },
+    {
+      id: 6,
+      short: "Gödel",
+      cue: "Gödel",
+      title: "Gödel (proving it)",
+      summary: "Gödel numbering lets arithmetic talk about its own proofs, building a true sentence unprovable inside the system: truth outruns proof.",
+      tags: [2, 1, 0, 1, 0, 0, 2],
+      reason: "Arithmetic encodes its own proofs, proving truth outruns any single system."
+    },
+    {
+      id: 7,
+      short: "Bach",
+      cue: "Bach",
+      title: "Bach (hearing it)",
+      summary: "Canon per Tonos rises through modulations and lands where it began, a step higher; in the Crab Canon, one voice is the other played backward.",
+      tags: [1, 2, 0, 0, 2, 0, 0],
+      reason: "Rising modulations and retrograde voices weave return directly into time."
+    },
+    {
+      id: 8,
+      short: "The \"I\"",
+      cue: "The I",
+      title: "The \"I\" as a strange loop",
+      summary: "The self is a pattern that models itself and mistakes the model for a little captain inside—yet the observer noticing the loop is made of it.",
+      tags: [2, 1, 0, 0, 0, 2, 2],
+      reason: "A self-modeling pattern feels immediate but costs the little captain inside."
+    },
+    {
+      id: 9,
+      short: "Fields",
+      cue: "Fields",
+      title: "Insight between disciplines",
+      summary: "A refined discipline grows blind to its founding assumptions, like the walls of a well-lit room—visible only when another field collides with it.",
+      tags: [0, 0, 2, 2, 1, 1, 1],
+      reason: "Mature fields hide their own walls until collision with another field reveals them."
+    },
+    {
+      id: 10,
+      short: "Relational",
+      cue: "Relate",
+      title: "20th-century relational convergence",
+      summary: "Eleven thinkers from Saussure and Wittgenstein to Bateson, Wiener, and Einstein converged on relational meaning: a difference that makes a difference.",
+      tags: [1, 0, 1, 2, 2, 1, 0],
+      reason: "Eleven thinkers converge on meaning arising only from differences and frames."
+    },
+    {
+      id: 11,
+      short: "Leonardo",
+      cue: "Vinci",
+      title: "Leonardo across domains",
+      summary: "Anatomy entered painting, water vortices entered hair, and birds entered flying machines—cross-domain vision paid for in unfinished projects.",
+      tags: [0, 0, 2, 1, 2, 0, 2],
+      reason: "Carrying forms across anatomy, water, and flight brought vision at a cost."
+    },
+    {
+      id: 12,
+      short: "LLM",
+      cue: "LLM",
+      title: "Does the loop apply to an LLM?",
+      summary: "Structurally a model has layered representation and self-reference, but lacks continuity, embodiment, stakes, and downward causation—a simulation of loops.",
+      tags: [1, 2, 0, 0, 0, 2, 2],
+      reason: "Structural self-reference is present, but continuity, stakes, and a self are missing."
+    },
+    {
+      id: 13,
+      short: "Closing",
+      cue: "Close",
+      title: "Closing: the inquiry looks at itself",
+      summary: "The inquiry itself was a strange loop—searching for one pattern across disciplines by enacting that pattern and curving back to its opening question.",
+      tags: [2, 2, 1, 1, 2, 2, 0],
+      reason: "The inquiry enacted the cross-disciplinary loop it sought and returned to 1."
+    }
+  ];
+
+  const state = {
+    measure: 7, // Load paused at Measure 7 (the palindrome hinge)
+    loop: 1,    // 1..6 (Canon per Tonos shifts up 1 step per loop)
+    playing: false,
+    muted: false,
+    tempo: 82,
+    width: 820,
+    timerId: 0,
+    audioCtx: null
+  };
+
+  const els = {
+    root: document.documentElement,
+    themeBtn: document.getElementById("theme"),
+    scoreWrap: document.getElementById("score-wrap"),
+    stage: document.getElementById("stage"),
+    pairCaption: document.getElementById("pair-caption"),
+    loopBadge: document.getElementById("loop-badge"),
+    pitchReadout: document.getElementById("pitch-readout"),
+    playBtn: document.getElementById("play"),
+    muteBtn: document.getElementById("mute"),
+    resetBtn: document.getElementById("reset-loop"),
+    tempoInput: document.getElementById("tempo"),
+    tempoVal: document.getElementById("tempo-val"),
+    upperRole: document.getElementById("upper-role"),
+    upperTag: document.getElementById("upper-tag"),
+    upperTitle: document.getElementById("upper-title"),
+    upperSummary: document.getElementById("upper-summary"),
+    upperMotifs: document.getElementById("upper-motifs"),
+    lowerRole: document.getElementById("lower-role"),
+    lowerTag: document.getElementById("lower-tag"),
+    lowerTitle: document.getElementById("lower-title"),
+    lowerSummary: document.getElementById("lower-summary"),
+    lowerMotifs: document.getElementById("lower-motifs"),
+    tagTbody: document.getElementById("tag-tbody")
+  };
+
+  function pairKey(m) {
+    return Math.min(m, 14 - m);
+  }
+
+  function detectHostDark() {
+    try {
+      const pRoot = window.parent && window.parent !== window
+        ? window.parent.document.documentElement
+        : null;
+      if (pRoot) {
+        const pTheme = pRoot.getAttribute("data-theme");
+        if (pTheme === "dark") return true;
+        if (pTheme === "light") return false;
+      }
+    } catch (_) {}
+    const ownTheme = els.root.getAttribute("data-theme");
+    if (ownTheme === "dark") return true;
+    if (ownTheme === "light") return false;
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function effectiveLook() {
+    const explicit = els.root.getAttribute("data-look");
+    if (explicit === "gece" || explicit === "gravur") return explicit;
+    return detectHostDark() ? "gece" : "gravur";
+  }
+
+  function syncThemeButton() {
+    const look = effectiveLook();
+    els.themeBtn.textContent = look === "gece" ? "Look: Gece" : "Look: Gravür";
+    els.themeBtn.setAttribute("aria-pressed", look === "gece" ? "true" : "false");
+  }
+
+  // Audio synthesis (Web Audio API, no samples, started on user gesture)
+  function ensureAudio() {
+    if (!state.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) state.audioCtx = new AC();
+    }
+    if (state.audioCtx && state.audioCtx.state === "suspended") {
+      state.audioCtx.resume();
+    }
+    return state.audioCtx;
+  }
+
+  function playMeasureAudio(measureNum) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + 0.015;
+    const beatDur = 60 / state.tempo;
+    const noteDur = Math.max(0.28, Math.min(0.85, beatDur * 0.92));
+    const shift = state.loop - 1;
+
+    const upperQ = QUESTIONS[measureNum - 1];
+    const lowerQ = QUESTIONS[14 - measureNum - 1];
+
+    // Upper voice: motifs 0..6 shifted up by (loop - 1)
+    let stagger = 0;
+    upperQ.tags.forEach((val, motifIdx) => {
+      if (val === 0) return;
+      const pitch = SCALE[Math.min(SCALE.length - 1, motifIdx + shift)];
+      triggerTone(ctx, pitch.hz, now + stagger * 0.018, noteDur, val === 2 ? 0.075 : 0.038, "triangle");
+      stagger++;
+    });
+
+    // Lower voice: retrograde (14 - m) AND inverted (6 - motifIdx), transposed up by shift, one octave down
+    let lowStagger = 0;
+    lowerQ.tags.forEach((val, motifIdx) => {
+      if (val === 0) return;
+      const invIdx = (6 - motifIdx) + shift;
+      const pitch = SCALE[Math.min(SCALE.length - 1, invIdx)];
+      triggerTone(ctx, pitch.hz / 2, now + 0.012 + lowStagger * 0.018, noteDur * 1.05, val === 2 ? 0.08 : 0.042, "sine");
+      lowStagger++;
+    });
+  }
+
+  function triggerTone(ctx, freq, startTime, duration, peakGain, oscType) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = oscType;
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+  }
+
+  // Advance one measure; wraps 13 -> 1 transposed one scale step higher (Canon per Tonos)
+  function stepForward() {
+    if (state.measure >= 13) {
+      state.measure = 1;
+      state.loop = state.loop >= MAX_LOOPS ? 1 : state.loop + 1;
+    } else {
+      state.measure += 1;
+    }
+    renderScore();
+    syncDetails();
+    playMeasureAudio(state.measure);
+  }
+
+  function scheduleNextStep() {
+    if (!state.playing) return;
+    const ms = Math.round((60 / state.tempo) * 1000);
+    state.timerId = setTimeout(() => {
+      if (!state.playing) return;
+      stepForward();
+      scheduleNextStep();
+    }, ms);
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    if (state.timerId) {
+      clearTimeout(state.timerId);
+      state.timerId = 0;
+    }
+    els.playBtn.textContent = "Play";
+    els.playBtn.setAttribute("aria-pressed", "false");
+  }
+
+  function togglePlayback() {
+    if (state.playing) {
+      stopPlayback();
+      return;
+    }
+    ensureAudio();
+    state.playing = true;
+    els.playBtn.textContent = "Pause";
+    els.playBtn.setAttribute("aria-pressed", "true");
+    playMeasureAudio(state.measure);
+    scheduleNextStep();
+  }
+
+  // Custom SVG clef paths (not font glyphs)
+  function trebleClefSVG(x, topY, lineGap) {
+    const h = lineGap * 4;
+    const cx = x;
+    const cy = topY + h * 0.56;
+    return `<g fill="none" stroke="var(--upper-note)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+      `<path d="M ${cx} ${topY - 9} C ${cx + 9} ${topY - 2} ${cx + 9} ${topY + 14} ${cx - 1} ${topY + 21} C ${cx - 11} ${topY + 28} ${cx - 10} ${topY + h + 2} ${cx + 2} ${topY + h - 1} C ${cx + 10} ${topY + h - 4} ${cx + 9} ${cy - 4} ${cx + 1} ${cy - 4} C ${cx - 5} ${cy - 4} ${cx - 5} ${cy + 5} ${cx + 1} ${cy + 6}"/>` +
+      `<path d="M ${cx} ${topY - 9} L ${cx - 1} ${topY + h + 11} C ${cx - 1} ${topY + h + 16} ${cx - 7} ${topY + h + 16} ${cx - 7} ${topY + h + 12}"/>` +
+      `</g>`;
+  }
+
+  function invertedClefSVG(x, topY, lineGap) {
+    const h = lineGap * 4;
+    const cx = x - 3;
+    return `<g fill="none" stroke="var(--lower-note)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+      `<path d="M ${cx - 2} ${topY + lineGap * 1.1} C ${cx - 2} ${topY + 1} ${cx + 10} ${topY + 1} ${cx + 10} ${topY + lineGap * 1.6} C ${cx + 10} ${topY + lineGap * 3.1} ${cx + 1} ${topY + h + 4} ${cx - 6} ${topY + h + 6}"/>` +
+      `<circle cx="${cx - 2}" cy="${topY + lineGap * 1.1}" r="2.2" fill="var(--lower-note)"/>` +
+      `<circle cx="${cx + 14}" cy="${topY + lineGap * 0.65}" r="1.7" fill="var(--lower-note)" stroke="none"/>` +
+      `<circle cx="${cx + 14}" cy="${topY + lineGap * 1.65}" r="1.7" fill="var(--lower-note)" stroke="none"/>` +
+      `</g>`;
+  }
+
+  // Render one musical system (measures array, e.g., [1..13] on desktop or [1..7] / [7..13] on mobile)
+  function renderSystem(measures, opts) {
+    const {
+      w, yOffset, leftPad, rightPad, lineGap, halfStep,
+      upperTopY, lowerTopY, showTitles, isSingleSystem
+    } = opts;
+
+    const shift = state.loop - 1;
+    const count = measures.length;
+    const usableW = w - leftPad - rightPad;
+    const colW = usableW / count;
+    const staffH = lineGap * 4;
+    const staffX0 = leftPad - 32;
+    const staffX1 = w - rightPad;
+    const midY = (upperTopY + staffH + lowerTopY) / 2;
+
+    // Map scale pitch index (0..12) to Y on a 5-line staff:
+    // Bottom line (line 4) = pitch index 1 (E4), top line (line 0) = pitch index 9 (F5)
+    const pitchToY = (topY, pitchIdx) => topY + staffH + halfStep - pitchIdx * halfStep;
+
+    let out = `<g transform="translate(0, ${yOffset})">`;
+
+    // Staff lines (5 lines each for upper and lower staves)
+    out += `<g stroke="var(--staff-line)" stroke-width="1">`;
+    for (let i = 0; i < 5; i++) {
+      const uy = upperTopY + i * lineGap;
+      const ly = lowerTopY + i * lineGap;
+      out += `<line x1="${staffX0}" y1="${uy}" x2="${staffX1}" y2="${uy}"/>`;
+      out += `<line x1="${staffX0}" y1="${ly}" x2="${staffX1}" y2="${ly}"/>`;
+    }
+    out += `</g>`;
+
+    // Grand-staff left brace bar + custom SVG clefs
+    out += `<line x1="${staffX0}" y1="${upperTopY}" x2="${staffX0}" y2="${lowerTopY + staffH}" stroke="var(--ink)" stroke-width="2" opacity="0.65"/>`;
+    out += trebleClefSVG(staffX0 + 16, upperTopY, lineGap);
+    out += invertedClefSVG(staffX0 + 15, lowerTopY, lineGap);
+
+    // Subtle voice labels on left margin (13px)
+    const curPair = pairKey(state.measure);
+    const mirrorM = 14 - state.measure;
+
+    // Cross-staff curved ties connecting pairs across the central corridor
+    if (isSingleSystem) {
+      for (let p = 1; p <= 6; p++) {
+        const partner = 14 - p;
+        const xA = leftPad + (p - 0.5) * colW;
+        const xB = leftPad + (partner - 0.5) * colW;
+        const yU = upperTopY + staffH + 3;
+        const yL = lowerTopY - 3;
+        const isActive = curPair === p;
+        const isNearHinge = state.measure === 7 && (p === 6 || p === 5);
+        const stroke = isActive ? "var(--tie-active)" : (isNearHinge ? "var(--tie-mid)" : "var(--tie-faint)");
+        const sw = isActive ? 2.4 : (isNearHinge ? 1.7 : 1.15);
+        const bow = 8 + (7 - p) * 4.2;
+
+        // Upper p -> Lower (14-p) and Upper (14-p) -> Lower p subtle mirror arcs
+        out += `<path d="M ${xA.toFixed(1)} ${yU} C ${xA.toFixed(1)} ${(midY + bow * 0.45).toFixed(1)}, ${xB.toFixed(1)} ${(midY - bow * 0.45).toFixed(1)}, ${xB.toFixed(1)} ${yL}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
+        out += `<path d="M ${xB.toFixed(1)} ${yU} C ${xB.toFixed(1)} ${(midY + bow * 0.45).toFixed(1)}, ${xA.toFixed(1)} ${(midY - bow * 0.45).toFixed(1)}, ${xA.toFixed(1)} ${yL}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${isActive ? "none" : "4 3"}" stroke-linecap="round"/>`;
+      }
+    } else {
+      // Narrow 2-system layout: curved vertical ties within each column connecting upper m <-> lower (14-m)
+      measures.forEach((m, idx) => {
+        const cx = leftPad + (idx + 0.5) * colW;
+        const yU = upperTopY + staffH + 2;
+        const yL = lowerTopY - 2;
+        const p = pairKey(m);
+        const isActive = curPair === p;
+        const isNearHinge = state.measure === 7 && (p === 6 || p === 5);
+        const stroke = isActive ? "var(--tie-active)" : (isNearHinge ? "var(--tie-mid)" : "var(--tie-faint)");
+        const sw = isActive ? 2.2 : (isNearHinge ? 1.5 : 1.1);
+        const bend = m === 7 ? 0 : (m < 7 ? 10 : -10);
+        if (m !== 7) {
+          out += `<path d="M ${cx.toFixed(1)} ${yU} Q ${(cx + bend).toFixed(1)} ${midY.toFixed(1)} ${cx.toFixed(1)} ${yL}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+        }
+      });
+    }
+
+    // Draw each measure column
+    measures.forEach((m, idx) => {
+      const x0 = leftPad + idx * colW;
+      const cx = x0 + colW / 2;
+      const isCurrent = m === state.measure;
+      const isMirror = !isCurrent && m === mirrorM;
+      const isHinge = m === 7;
+      const upperQ = QUESTIONS[m - 1];
+      const lowerQ = QUESTIONS[14 - m - 1];
+
+      // Column highlight for active playhead and its palindrome mirror
+      if (isCurrent) {
+        out += `<rect x="${(x0 + 1.5).toFixed(1)}" y="${(upperTopY - 24).toFixed(1)}" width="${(colW - 3).toFixed(1)}" height="${(lowerTopY + staffH - upperTopY + 56).toFixed(1)}" rx="6" fill="var(--playhead-fill)" stroke="var(--playhead-stroke)" stroke-width="1.6"/>`;
+      } else if (isMirror) {
+        out += `<rect x="${(x0 + 1.5).toFixed(1)}" y="${(upperTopY - 24).toFixed(1)}" width="${(colW - 3).toFixed(1)}" height="${(lowerTopY + staffH - upperTopY + 56).toFixed(1)}" rx="6" fill="var(--mirror-fill)" stroke="var(--tie-active)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      }
+
+      // Measure bar lines
+      const bx = (x0 + colW).toFixed(1);
+      out += `<line x1="${bx}" y1="${upperTopY}" x2="${bx}" y2="${upperTopY + staffH}" stroke="var(--bar-line)" stroke-width="1"/>`;
+      out += `<line x1="${bx}" y1="${lowerTopY}" x2="${bx}" y2="${lowerTopY + staffH}" stroke="var(--bar-line)" stroke-width="1"/>`;
+
+      // Measure 7 crossing hinge glyph between the two staves
+      if (isHinge) {
+        const hx = cx;
+        const hw = Math.min(14, colW * 0.28);
+        const yU = upperTopY + staffH + 3;
+        const yL = lowerTopY - 3;
+        const hStroke = isCurrent ? "var(--hinge-color)" : "var(--tie-mid)";
+        out += `<g stroke="${hStroke}" stroke-width="${isCurrent ? 2.4 : 1.7}" fill="none" stroke-linecap="round">` +
+          `<path d="M ${(hx - hw).toFixed(1)} ${yU} C ${(hx - hw * 0.2).toFixed(1)} ${midY.toFixed(1)}, ${(hx + hw * 0.2).toFixed(1)} ${midY.toFixed(1)}, ${(hx + hw).toFixed(1)} ${yL}"/>` +
+          `<path d="M ${(hx + hw).toFixed(1)} ${yU} C ${(hx + hw * 0.2).toFixed(1)} ${midY.toFixed(1)}, ${(hx - hw * 0.2).toFixed(1)} ${midY.toFixed(1)}, ${(hx - hw).toFixed(1)} ${yL}"/>` +
+          `<circle cx="${hx.toFixed(1)}" cy="${midY.toFixed(1)}" r="3.5" fill="${hStroke}" stroke="none"/>` +
+          `</g>`;
+      }
+
+      // Upper measure header: question number + short title (nothing under 13px)
+      const labelColor = isCurrent ? "var(--active-note)" : "var(--ink)";
+      out += `<text x="${cx.toFixed(1)}" y="${(upperTopY - 28).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700" fill="${labelColor}">${m}</text>`;
+      if (showTitles) {
+        out += `<text x="${cx.toFixed(1)}" y="${(upperTopY - 12).toFixed(1)}" text-anchor="middle" font-size="13" fill="var(--muted)">${upperQ.cue}</text>`;
+      }
+
+      // Paired lower question number cleanly below lower stems
+      const lowLabelColor = isCurrent || isMirror ? "var(--tie-active)" : "var(--lower-note)";
+      out += `<text x="${cx.toFixed(1)}" y="${(lowerTopY + staffH + 29).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" font-weight="700" fill="${lowLabelColor}">${14 - m}</text>`;
+
+      // Upper voice notes (motifs 0..6 shifted up by shift)
+      const upColor = isCurrent ? "var(--active-note)" : "var(--upper-note)";
+      const upYs = [];
+      upperQ.tags.forEach((val, motifIdx) => {
+        if (val === 0) return;
+        const pIdx = Math.min(SCALE.length - 1, motifIdx + shift);
+        const ny = pitchToY(upperTopY, pIdx);
+        upYs.push({ ny, val, pIdx });
+      });
+
+      if (upYs.length > 0) {
+        const minY = Math.min(...upYs.map((n) => n.ny));
+        const maxY = Math.max(...upYs.map((n) => n.ny));
+        const stemX = cx + 4.4;
+        // Stem pointing up for upper voice
+        out += `<line x1="${stemX.toFixed(1)}" y1="${maxY.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${(minY - 18).toFixed(1)}" stroke="${upColor}" stroke-width="1.5"/>`;
+
+        upYs.forEach(({ ny, val, pIdx }, nIdx) => {
+          // Ledger lines when note sits below bottom line (pIdx <= -1) or above top line (pIdx >= 11)
+          if (pIdx >= 11) {
+            const ly = upperTopY - lineGap;
+            out += `<line x1="${(cx - 8).toFixed(1)}" y1="${ly}" x2="${(cx + 8).toFixed(1)}" y2="${ly}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+          }
+          // Slight horizontal offset if two consecutive notes are 1 step apart so heads don't collide
+          const prev = nIdx > 0 ? upYs[nIdx - 1] : null;
+          const nx = prev && Math.abs(prev.pIdx - pIdx) === 1 ? cx - 3.6 : cx;
+          const fill = val === 2 ? upColor : "var(--score-bg)";
+          out += `<ellipse cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" rx="4.8" ry="3.4" transform="rotate(-18 ${nx.toFixed(1)} ${ny.toFixed(1)})" fill="${fill}" stroke="${upColor}" stroke-width="1.7"/>`;
+        });
+      }
+
+      // Lower voice notes: retrograde (14-m) AND inverted (6 - motifIdx) + shift
+      const lowColor = isCurrent ? "var(--tie-active)" : "var(--lower-note)";
+      const lowYs = [];
+      lowerQ.tags.forEach((val, motifIdx) => {
+        if (val === 0) return;
+        const invIdx = Math.min(SCALE.length - 1, (6 - motifIdx) + shift);
+        const ny = pitchToY(lowerTopY, invIdx);
+        lowYs.push({ ny, val, pIdx: invIdx });
+      });
+      lowYs.sort((a, b) => a.pIdx - b.pIdx);
+
+      if (lowYs.length > 0) {
+        const minY = Math.min(...lowYs.map((n) => n.ny));
+        const maxY = Math.max(...lowYs.map((n) => n.ny));
+        const stemX = cx - 4.4;
+        // Stem pointing down for inverted lower voice
+        out += `<line x1="${stemX.toFixed(1)}" y1="${minY.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${(maxY + 13).toFixed(1)}" stroke="${lowColor}" stroke-width="1.5"/>`;
+
+        lowYs.forEach(({ ny, val, pIdx }, nIdx) => {
+          if (pIdx >= 11) {
+            const ly = lowerTopY - lineGap;
+            out += `<line x1="${(cx - 8).toFixed(1)}" y1="${ly}" x2="${(cx + 8).toFixed(1)}" y2="${ly}" stroke="var(--staff-line)" stroke-width="1.1"/>`;
+          }
+          const prev = nIdx > 0 ? lowYs[nIdx - 1] : null;
+          const nx = prev && Math.abs(prev.pIdx - pIdx) === 1 ? cx + 3.6 : cx;
+          const fill = val === 2 ? lowColor : "var(--score-bg)";
+          out += `<ellipse cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" rx="4.8" ry="3.4" transform="rotate(-18 ${nx.toFixed(1)} ${ny.toFixed(1)})" fill="${fill}" stroke="${lowColor}" stroke-width="1.7"/>`;
+        });
+      }
+
+      // Accessible click hit target for this measure
+      out += `<rect class="measure-hit" data-measure="${m}" x="${x0.toFixed(1)}" y="${(upperTopY - 38).toFixed(1)}" width="${colW.toFixed(1)}" height="${(lowerTopY + staffH - upperTopY + 68).toFixed(1)}" fill="transparent" tabindex="0" role="button" aria-label="Measure ${m}: ${upperQ.title} paired with ${lowerQ.title}"/>`;
+    });
+
+    out += `</g>`;
+    return out;
+  }
+
+  function renderScore() {
+    const w = Math.max(280, Math.round(state.width));
+    const isNarrow = w < 640;
+    const lineGap = 10;
+    const halfStep = lineGap / 2;
+    const staffH = lineGap * 4;
+    const leftPad = 48;
+    const rightPad = 14;
+
+    const svg = els.stage;
+    svg.setAttribute("data-measure", String(state.measure));
+    svg.setAttribute("data-loop", String(state.loop));
+    svg.setAttribute("data-pair", `${pairKey(state.measure)}-${14 - pairKey(state.measure)}`);
+
+    const motif0Pitch = SCALE[Math.min(SCALE.length - 1, state.loop - 1)];
+    svg.setAttribute("data-motif0-note", motif0Pitch.name);
+    svg.setAttribute("data-motif0-hz", motif0Pitch.hz.toFixed(2));
+
+    if (!isNarrow) {
+      // Single grand system: measures 1..13 left to right
+      const showTitles = w >= 780;
+      const upperTopY = showTitles ? 60 : 48;
+      const lowerTopY = upperTopY + staffH + 74;
+      const totalH = lowerTopY + staffH + 44;
+
+      svg.setAttribute("viewBox", `0 0 ${w} ${totalH}`);
+      const measures = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+      svg.innerHTML = renderSystem(measures, {
+        w, yOffset: 0, leftPad, rightPad, lineGap, halfStep,
+        upperTopY, lowerTopY, showTitles, isSingleSystem: true
+      });
+    } else {
+      // Two systems on narrow screens: 1..7 and 7..13 (Measure 7 visibly pivots between systems)
+      const upperTopY = 46;
+      const lowerTopY = upperTopY + staffH + 40;
+      const sysH = lowerTopY + staffH + 42;
+      const totalH = sysH * 2 + 12;
+
+      svg.setAttribute("viewBox", `0 0 ${w} ${totalH}`);
+      const sys1 = renderSystem([1, 2, 3, 4, 5, 6, 7], {
+        w, yOffset: 0, leftPad, rightPad, lineGap, halfStep,
+        upperTopY, lowerTopY, showTitles: false, isSingleSystem: false
+      });
+      const sys2 = renderSystem([7, 8, 9, 10, 11, 12, 13], {
+        w, yOffset: sysH + 8, leftPad, rightPad, lineGap, halfStep,
+        upperTopY, lowerTopY, showTitles: false, isSingleSystem: false
+      });
+      svg.innerHTML = sys1 + sys2;
+    }
+  }
+
+  function formatMotifList(tags) {
+    const central = [];
+    const present = [];
+    tags.forEach((v, i) => {
+      if (v === 2) central.push(MOTIFS[i].label);
+      else if (v === 1) present.push(MOTIFS[i].label);
+    });
+    const parts = [];
+    if (central.length) parts.push(`Central: ${central.join(", ")}`);
+    if (present.length) parts.push(`Present: ${present.join(", ")}`);
+    return parts.join(" · ");
+  }
+
+  function syncDetails() {
+    const m = state.measure;
+    const lowId = 14 - m;
+    const pKey = pairKey(m);
+    const upperQ = QUESTIONS[m - 1];
+    const lowerQ = QUESTIONS[lowId - 1];
+
+    els.pairCaption.textContent = PAIR_CAPTIONS[pKey];
+    els.loopBadge.textContent = `Loop ${state.loop} · ${STEP_WORDS[state.loop - 1]}`;
+
+    const motif0 = SCALE[Math.min(SCALE.length - 1, state.loop - 1)];
+    els.pitchReadout.textContent = `Self-reference: ${motif0.name} (${motif0.hz.toFixed(1)} Hz)`;
+
+    els.upperRole.textContent = m === 7 ? "Upper voice · Measure 7 (hinge)" : `Upper voice · Measure ${m}`;
+    els.upperTag.textContent = `Question ${upperQ.id}`;
+    els.upperTitle.textContent = upperQ.title;
+    els.upperSummary.textContent = upperQ.summary;
+    els.upperMotifs.textContent = formatMotifList(upperQ.tags);
+
+    els.lowerRole.textContent = m === 7 ? "Lower voice · Mirror of Measure 7" : `Lower voice · Retrograde (${lowId})`;
+    els.lowerTag.textContent = `Question ${lowerQ.id}`;
+    els.lowerTitle.textContent = lowerQ.title;
+    els.lowerSummary.textContent = lowerQ.summary;
+    els.lowerMotifs.textContent = formatMotifList(lowerQ.tags);
+
+    // Highlight active rows in the motif tagging table
+    const rows = els.tagTbody.querySelectorAll("tr");
+    rows.forEach((tr) => {
+      const id = Number(tr.getAttribute("data-id"));
+      if (id === 7 && m === 7) tr.setAttribute("data-active", "hinge");
+      else if (id === m) tr.setAttribute("data-active", "upper");
+      else if (id === lowId) tr.setAttribute("data-active", "lower");
+      else tr.removeAttribute("data-active");
+    });
+  }
+
+  function renderTagTable() {
+    const cellGlyph = (v) => {
+      if (v === 2) return `<span class="dot-2" aria-label="central (2)">●</span>`;
+      if (v === 1) return `<span class="dot-1" aria-label="present (1)">○</span>`;
+      return `<span class="dot-0" aria-label="absent (0)">·</span>`;
+    };
+    els.tagTbody.innerHTML = QUESTIONS.map((q) => {
+      const cells = q.tags.map((v) => `<td class="motif-cell">${cellGlyph(v)}</td>`).join("");
+      return `<tr data-id="${q.id}" tabindex="0">` +
+        `<td class="q-num">${q.id}</td>` +
+        `<td class="q-name">${q.short}</td>` +
+        cells +
+        `<td class="q-reason">${q.reason}</td>` +
+        `</tr>`;
+    }).join("");
+  }
+
+  function jumpToMeasure(m, audition) {
+    state.measure = Math.max(1, Math.min(13, m));
+    renderScore();
+    syncDetails();
+    if (audition) {
+      playMeasureAudio(state.measure);
+    }
+    if (state.playing) {
+      clearTimeout(state.timerId);
+      scheduleNextStep();
+    }
+  }
+
+  // Event bindings
+  let userOverrodeLook = false;
+
+  els.themeBtn.addEventListener("click", () => {
+    userOverrodeLook = true;
+    const next = effectiveLook() === "gece" ? "gravur" : "gece";
+    els.root.setAttribute("data-look", next);
+    syncThemeButton();
+    renderScore();
+  });
+
+  els.playBtn.addEventListener("click", togglePlayback);
+
+  els.muteBtn.addEventListener("click", () => {
+    state.muted = !state.muted;
+    els.muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+    els.muteBtn.setAttribute("aria-pressed", state.muted ? "true" : "false");
+  });
+
+  els.resetBtn.addEventListener("click", () => {
+    stopPlayback();
+    state.measure = 7;
+    state.loop = 1;
+    renderScore();
+    syncDetails();
+  });
+
+  els.tempoInput.addEventListener("input", () => {
+    state.tempo = Number(els.tempoInput.value);
+    els.tempoVal.textContent = `${state.tempo} BPM`;
+    if (state.playing) {
+      clearTimeout(state.timerId);
+      scheduleNextStep();
+    }
+  });
+
+  els.stage.addEventListener("click", (e) => {
+    const hit = e.target.closest(".measure-hit");
+    if (!hit) return;
+    jumpToMeasure(Number(hit.getAttribute("data-measure")), true);
+  });
+
+  els.stage.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const hit = e.target.closest(".measure-hit");
+    if (!hit) return;
+    e.preventDefault();
+    jumpToMeasure(Number(hit.getAttribute("data-measure")), true);
+  });
+
+  els.tagTbody.addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    jumpToMeasure(Number(tr.getAttribute("data-id")), true);
+  });
+
+  els.tagTbody.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    e.preventDefault();
+    jumpToMeasure(Number(tr.getAttribute("data-id")), true);
+  });
+
+  // ResizeObserver sizes the SVG from its container width
+  const ro = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const nw = Math.round(entry.contentRect.width);
+      if (nw > 0 && nw !== state.width) {
+        state.width = nw;
+        renderScore();
+      }
+    }
+  });
+  ro.observe(els.scoreWrap);
+
+  function syncFromHostTheme() {
+    if (userOverrodeLook) return;
+    if (detectHostDark()) {
+      els.root.setAttribute("data-look", "gece");
+    } else if (els.root.getAttribute("data-look")) {
+      els.root.removeAttribute("data-look");
+    }
+    syncThemeButton();
+    renderScore();
+  }
+
+  try {
+    const pRoot = window.parent && window.parent !== window
+      ? window.parent.document.documentElement
+      : null;
+    if (pRoot && typeof MutationObserver !== "undefined") {
+      const pMo = new MutationObserver(syncFromHostTheme);
+      pMo.observe(pRoot, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+  } catch (_) {}
+
+  // Initial render (paused at Measure 7 hinge, Loop 1)
+  if (!els.root.getAttribute("data-look") && detectHostDark()) {
+    els.root.setAttribute("data-look", "gece");
+  }
+  syncThemeButton();
+  renderTagTable();
+  const rect = els.scoreWrap.getBoundingClientRect();
+  if (rect.width > 0) state.width = Math.round(rect.width);
+  renderScore();
+  syncDetails();
+}
+</script>
+</body>
+</html>
