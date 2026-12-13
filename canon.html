@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crab-canon score</title>
+<script>if (window.parent !== window) document.documentElement.classList.add("embedded");</script>
 <meta name="claude:search" content="An interactive two-voice musical score visualizing a thirteen-question inquiry into strange loops as a Bach-style crab canon and rising Canon per Tonos. The upper staff plays questions 1 through 13 across seven motif pitch rows while the lower staff plays the same material backward and inverted from 13 to 1, pairing symmetric questions across a central hinge at Bach (question 7). Web Audio playback loops past measure 13 back to measure 1 transposed one scale step higher each cycle, accompanied by the full thirteen-question motif tagging table.">
 <style>
   *, *::before, *::after {
@@ -175,6 +176,8 @@
       gap: 16px;
     }
   }
+
+  :root.embedded .topbar { display: none; }
 
   .topbar {
     display: flex;
