@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A strange loop, in four instruments</title>
+<meta name="claude:search" content="An interactive exhibition visualizing a thirteen-question inquiry into strange loops—from The Midnight Gospel through Hofstadter, Escher, Gödel, Bach, Leonardo, and language models—through four instruments that each curve from 13 back into 1. Combines a clickable thirteen-node loop ring, an embedded Moiré slide deck, an interactive two-voice crab-canon score, a looping anamorphic shadow-box video with stills, and a sculpted Leonardo vortex vitrine. Adapts automatically between Gravür and Gece looks.">
+<link rel="icon" href="data:,">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f2ece0;
+    --surface: #fbf8f1;
+    --surface-2: #e9e0cf;
+    --ink: #1a1815;
+    --muted: #574f45;
+    --border: #cfc4b0;
+    --border-strong: #5a4e3f;
+    --accent: #8c521e;
+    --accent-alt: #963524;
+    --accent-soft: #f0dec8;
+    --accent-ink: #ffffff;
+    --focus-ring: #8c521e;
+    --ring-track: rgba(26, 24, 21, 0.20);
+    --ring-return: #963524;
+    --node-bg: #fbf8f1;
+    --node-border: #5a4e3f;
+    --node-active-bg: #963524;
+    --node-active-ink: #ffffff;
+    --media-frame: #e4dac7;
+    --shadow-soft: 0 2px 14px rgba(26, 24, 21, 0.08);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .only-gravur {
+    display: block;
+  }
+
+  .only-gece {
+    display: none;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0d0716;
+    --surface: #170f24;
+    --surface-2: #241838;
+    --ink: #f7f2ff;
+    --muted: #b9a8d4;
+    --border: #392757;
+    --border-strong: #ff3fa4;
+    --accent: #ff3fa4;
+    --accent-alt: #3be8ff;
+    --accent-soft: #2c122e;
+    --accent-ink: #0d0716;
+    --focus-ring: #3be8ff;
+    --ring-track: rgba(247, 242, 255, 0.22);
+    --ring-return: #b6ff3b;
+    --node-bg: #170f24;
+    --node-border: #3be8ff;
+    --node-active-bg: #ff3fa4;
+    --node-active-ink: #0d0716;
+    --media-frame: #1c122e;
+    --shadow-soft: 0 0 0 1px rgba(255, 63, 164, 0.20), 0 10px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  :root[data-theme="dark"] .only-gravur {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .only-gece {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0716;
+      --surface: #170f24;
+      --surface-2: #241838;
+      --ink: #f7f2ff;
+      --muted: #b9a8d4;
+      --border: #392757;
+      --border-strong: #ff3fa4;
+      --accent: #ff3fa4;
+      --accent-alt: #3be8ff;
+      --accent-soft: #2c122e;
+      --accent-ink: #0d0716;
+      --focus-ring: #3be8ff;
+      --ring-track: rgba(247, 242, 255, 0.22);
+      --ring-return: #b6ff3b;
+      --node-bg: #170f24;
+      --node-border: #3be8ff;
+      --node-active-bg: #ff3fa4;
+      --node-active-ink: #0d0716;
+      --media-frame: #1c122e;
+      --shadow-soft: 0 0 0 1px rgba(255, 63, 164, 0.20), 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    :root:not([data-theme="light"]) .only-gravur {
+      display: none;
+    }
+
+    :root:not([data-theme="light"]) .only-gece {
+      display: block;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 720px) {
+    html, body {
+      font-size: 17px;
+    }
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--accent-alt);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  @media (min-width: 720px) {
+    .wrap {
+      padding: 40px 28px 72px;
+      gap: 64px;
+    }
+  }
+
+  /* Opening header & 13-node loop ring */
+  .opening {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .opening-text {
+    max-width: 70ch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 720px) {
+    .lead {
+      font-size: 17px;
+    }
+  }
+
+  .ring-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px 18px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .ring-card {
+      padding: 20px 24px 22px;
+    }
+  }
+
+  .ring-svg {
+    display: block;
+    width: 100%;
+    max-width: 780px;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .ring-node {
+    cursor: pointer;
+  }
+
+  .ring-node:focus-visible .node-circle {
+    stroke: var(--focus-ring);
+    stroke-width: 3.5;
+  }
+
+  .node-circle {
+    fill: var(--node-bg);
+    stroke: var(--node-border);
+    stroke-width: 1.8;
+    transition: fill 140ms ease, stroke 140ms ease;
+  }
+
+  .ring-node:hover .node-circle {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  .ring-node[aria-pressed="true"] .node-circle {
+    fill: var(--node-active-bg);
+    stroke: var(--node-active-bg);
+  }
+
+  .node-num {
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .ring-node[aria-pressed="true"] .node-num {
+    fill: var(--node-active-ink);
+  }
+
+  .node-label {
+    fill: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .ring-node[aria-pressed="true"] .node-label {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+
+  .ring-readout {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+
+  .readout-num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-alt);
+    white-space: nowrap;
+  }
+
+  .readout-text {
+    margin: 0;
+    flex: 1 1 240px;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .toc-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .toc-link {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .toc-link:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .toc-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  /* Instrument sections */
+  .instrument {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .section-head {
+    max-width: 72ch;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.6vw, 36px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .section-caption {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.58;
+  }
+
+  @media (min-width: 720px) {
+    .section-caption {
+      font-size: 17px;
+    }
+  }
+
+  /* Embedded interactive instruments (moire.html & canon.html) */
+  .embed-shell {
+    width: 100%;
+    min-width: 0;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+
+  .embed-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: var(--bg);
+  }
+
+  #frame-moire {
+    height: 1080px;
+  }
+
+  #frame-canon {
+    height: 1360px;
+  }
+
+  @media (min-width: 760px) {
+    #frame-moire {
+      height: 860px;
+    }
+
+    #frame-canon {
+      height: 1120px;
+    }
+  }
+
+  /* Shadow box: video + stills strip */
+  .video-card {
+    background: var(--media-frame);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .loop-video {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--surface);
+  }
+
+  .media-grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .media-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .media-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .media-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  figure.still {
+    margin: 0;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+  }
+
+  figure.still img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--media-frame);
+  }
+
+  figure.still figcaption {
+    padding: 10px 14px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  figure.still-hero img {
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Closing loop return (13 -> 1) */
+  .closing {
+    margin-top: 8px;
+    padding: 28px 18px 32px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  @media (min-width: 720px) {
+    .closing {
+      padding: 40px 36px 42px;
+      gap: 22px;
+    }
+  }
+
+  .closing-ring {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .closing-note {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.58;
+  }
+
+  .closing-quote {
+    margin: 0;
+    max-width: 34ch;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .back-btn {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 140ms ease, transform 140ms ease;
+  }
+
+  .back-btn:hover {
+    color: var(--accent-ink);
+    opacity: 0.92;
+  }
+
+  footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  footer p {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="top" class="opening">
+    <div class="opening-text">
+      <h1>A strange loop, in four instruments</h1>
+      <p class="lead">Why does a calm conversation feel different when the world on screen is falling apart? That question, asked about <em>The Midnight Gospel</em>, led to twelve more. This page follows the thread through four instruments; each walks the same thirteen steps and curves from 13 back into 1.</p>
+    </div>
+
+    <div class="ring-card" aria-label="Thirteen-question loop map">
+      <svg id="ring-open" class="ring-svg" viewBox="80 20 600 415" role="group" aria-label="Interactive ring of thirteen questions curving from 13 back to 1"></svg>
+      <div class="ring-readout" aria-live="polite">
+        <span id="readout-num" class="readout-num">Question 1</span>
+        <p id="readout-text" class="readout-text"></p>
+      </div>
+    </div>
+
+    <nav class="toc-nav" aria-label="Jump to an instrument">
+      <a class="toc-link" href="#moire"><span class="toc-num">1</span> Moiré slide deck</a>
+      <a class="toc-link" href="#canon"><span class="toc-num">2</span> Crab-canon score</a>
+      <a class="toc-link" href="#shadowbox"><span class="toc-num">3</span> Anamorphic shadow box</a>
+      <a class="toc-link" href="#vortex"><span class="toc-num">4</span> Leonardo vortex vitrine</a>
+    </nav>
+  </header>
+
+  <main style="display:flex;flex-direction:column;gap:56px;min-width:0;">
+    <section id="moire" class="instrument" aria-labelledby="h-moire">
+      <div class="section-head">
+        <h2 id="h-moire">Moiré slide deck</h2>
+        <p class="section-caption">Stack slides on the light table and drag slide 13 sideways until the gratings align. On its own each slide looks like stripes and a motif; the hidden silhouette from question 1 only appears when the layers line up.</p>
+      </div>
+      <div class="embed-shell">
+        <iframe id="frame-moire" class="embed-frame" src="moire.html" title="Moiré slide deck" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section id="canon" class="instrument" aria-labelledby="h-canon">
+      <div class="section-head">
+        <h2 id="h-canon">Crab-canon score</h2>
+        <p class="section-caption">The same thirteen-question score read forward in the upper voice and backward and upside down in the lower voice, so question <em>i</em> answers question 14&minus;<em>i</em>. Press Play past measure 13 and it returns to 1 one step higher; this pairing is an interpretive reading of the thread.</p>
+      </div>
+      <div class="embed-shell">
+        <iframe id="frame-canon" class="embed-frame" src="canon.html" title="Crab-canon score" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section id="shadowbox" class="instrument" aria-labelledby="h-shadowbox">
+      <div class="section-head">
+        <h2 id="h-shadowbox">Anamorphic shadow box</h2>
+        <p class="section-caption">Thirteen hanging pieces, each one an answer, turning slowly in front of a single light. At most angles their shadows scatter across the wall. Watch the wall: what do the pieces agree on for just a moment?</p>
+      </div>
+
+      <div class="video-card">
+        <video id="video-gravur" class="loop-video only-gravur" src="media/loop_gravur.mp4" poster="media/loop_poster_gravur.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="Twelve-second seamless loop of the anamorphic shadow box in the Gravür look"></video>
+        <video id="video-gece" class="loop-video only-gece" src="media/loop_gece.mp4" poster="media/loop_poster_gece.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="Twelve-second seamless loop of the anamorphic shadow box in the Gece look"></video>
+      </div>
+
+      <div class="media-grid-3">
+        <figure class="still">
+          <img src="img/shadowbox_scatter_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Anamorphic shadow box rotated off-angle so the thirteen shadows scatter across the back wall">
+          <figcaption>Off-angle: thirteen separate shadows across the wall.</figcaption>
+        </figure>
+        <figure class="still">
+          <img class="only-gravur" src="img/shadowbox_home_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Anamorphic shadow box at the home angle in Gravür where all thirteen shadows fuse into the question 1 television silhouette">
+          <img class="only-gece" src="img/shadowbox_home_gece.jpg" width="1600" height="1000" loading="lazy" alt="Anamorphic shadow box at the home angle in Gece where all thirteen shadows fuse into the question 1 television silhouette">
+          <figcaption>Home angle: all thirteen shadows fuse into the antenna television from question 1, its calm waveform on the screen.</figcaption>
+        </figure>
+        <figure class="still">
+          <img src="img/shadowbox_side_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Close-up of four hanging mobile sculptures showing their carved question motifs">
+          <figcaption>Side close-up: individual motifs carved into the hanging pieces.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="vortex" class="instrument" aria-labelledby="h-vortex">
+      <div class="section-head">
+        <h2 id="h-vortex">Leonardo vortex vitrine</h2>
+        <p class="section-caption">One closed stream passing through thirteen etched glass plates. It changes gradually from water vortices (1&ndash;4) to a braid (5&ndash;7), nerve fibres with synaptic nodes (8&ndash;10) and feathers (11&ndash;13). Only one change is a threshold: plate 1 is a solid panel with an opening, where the feathers go in and water comes out, so the end becomes the start.</p>
+      </div>
+
+      <figure class="still still-hero">
+        <img class="only-gravur" src="img/vortex_loop_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Elevated view of the vitrine in Gravür: the stream runs through plates 1 to 13 and returns through the lit opening in plate 1">
+        <img class="only-gece" src="img/vortex_loop_gece.jpg" width="1600" height="1000" loading="lazy" alt="Elevated view of the vitrine in Gece: blue water, red braid, green nerves and orange feathers form one ring that closes through the opening in plate 1">
+        <figcaption>From above: the feathers of 13 enter the opening in plate 1 and leave it as water.</figcaption>
+      </figure>
+
+      <div class="media-grid-2">
+        <figure class="still">
+          <img class="only-gravur" src="img/vortex_hero_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Front three-quarter view of the vitrine in Gravür with the water vortices on the left and the braid along the front">
+          <img class="only-gece" src="img/vortex_hero_gece.jpg" width="1600" height="1000" loading="lazy" alt="Front three-quarter view of the vitrine in Gece with glowing colour zones across the closed stream">
+          <figcaption>From the front: water vortices at left, the braid running along the front.</figcaption>
+        </figure>
+        <figure class="still">
+          <img src="img/vortex_closeup_gravur.jpg" width="1600" height="1000" loading="lazy" alt="Close-up of plates 7 and 8: the braid comes apart into thin nerve fibres studded with brass synaptic nodes">
+          <figcaption>Plates 7&ndash;8 close-up: the braid comes apart into nerve fibres.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="return" class="closing" aria-labelledby="h-return">
+      <svg id="ring-close" class="closing-ring" viewBox="0 0 560 270" role="img" aria-label="Loop diagram highlighting question 13 curving back into question 1"></svg>
+      <h2 id="h-return" class="closing-quote">&ldquo;Sometimes understanding is the structure, looking at itself.&rdquo;</h2>
+      <p class="closing-note">Question 13 closes the thread by noticing that the inquiry itself followed the pattern it was looking for—and hands straight back to question 1.</p>
+      <a id="back-to-one" class="back-btn" href="#top">Back to 1 &uarr;</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made from an exported conversation thread. Names and citations in that thread are not independently checked.</p>
+  </footer>
+</div>
+
+<script>
+{
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const QUESTIONS = [
+    { id: 1,  label: "Dissonance",    line: "Midnight Gospel: dissonance — chaotic visuals against calm philosophy; a podcast given a nervous system." },
+    { id: 2,  label: "Recursion",     line: "Midnight Gospel: recursion — a simulation inside a simulation of worlds that end and restart; you are inside the loop." },
+    { id: 3,  label: "Insight",       line: "The moment of insight — an MIT GEB lecture and Midnight Gospel weld together like two slides overlapping to reveal a hidden shape." },
+    { id: 4,  label: "Strange loop",  line: "Hofstadter's strange loop — a hierarchy folding back on itself, linking Gödel, Escher, and Bach by form rather than subject." },
+    { id: 5,  label: "Escher",        line: "Escher (seeing it) — Drawing Hands, climbing monks, and Print Gallery: locally believable, globally impossible." },
+    { id: 6,  label: "Gödel",         line: "Gödel (proving it) — arithmetic encodes its own proofs to build a true unprovable sentence; truth outruns proof." },
+    { id: 7,  label: "Bach",          line: "Bach (hearing it) — Canon per Tonos returns one step higher; the Crab Canon reads forward and backward at once." },
+    { id: 8,  label: "The \"I\"",     line: "The \"I\" as a strange loop — a pattern that models itself and mistakes the model for a captain inside." },
+    { id: 9,  label: "Disciplines",   line: "Insight between disciplines — a refined field grows blind to its frame until another field reveals its walls." },
+    { id: 10, label: "Relational",    line: "20th-century convergence — eleven thinkers arriving from different directions at relational meaning." },
+    { id: 11, label: "Leonardo",      line: "Leonardo — anatomy into painting, water into hair, birds into machines; the price is unfinished work." },
+    { id: 12, label: "LLM",           line: "Does the loop apply to an LLM? — structurally partly, yet missing continuity and stakes: a simulation of strange loops rather than someone." },
+    { id: 13, label: "Closing",       line: "Closing — the inquiry itself was a strange loop curving back to its start: sometimes understanding is the structure, looking at itself." }
+  ];
+
+  const els = {
+    root: document.documentElement,
+    ringOpen: document.getElementById("ring-open"),
+    ringClose: document.getElementById("ring-close"),
+    readoutNum: document.getElementById("readout-num"),
+    readoutText: document.getElementById("readout-text"),
+    backBtn: document.getElementById("back-to-one"),
+    videoGravur: document.getElementById("video-gravur"),
+    videoGece: document.getElementById("video-gece"),
+    frameMoire: document.getElementById("frame-moire"),
+    frameCanon: document.getElementById("frame-canon")
+  };
+
+  let activeQ = 1;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  const darkMedia = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+
+  function svgEl(tag, attrs, text) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function ellipsePos(cx, cy, rx, ry, idx) {
+    // Node 1 sits just right of top center; Node 13 sits just left of top center so 13 -> 1 crowns the ring
+    const step = (2 * Math.PI) / 13;
+    const angle = -Math.PI / 2 + (idx + 0.5) * step;
+    return {
+      angle,
+      x: cx + rx * Math.cos(angle),
+      y: cy + ry * Math.sin(angle)
+    };
+  }
+
+  function renderOpeningRing() {
+    const svg = els.ringOpen;
+    svg.replaceChildren();
+
+    const cx = 380, cy = 224, rx = 198, ry = 148;
+    const pts = QUESTIONS.map((q, i) => ({ ...q, ...ellipsePos(cx, cy, rx, ry, i) }));
+
+    // Arrowhead marker for the 13 -> 1 closing arc
+    const defs = svgEl("defs");
+    const marker = svgEl("marker", {
+      id: "arrow-open",
+      viewBox: "0 0 10 10",
+      refX: "8",
+      refY: "5",
+      markerWidth: "6.5",
+      markerHeight: "6.5",
+      orient: "auto-start-reverse"
+    });
+    marker.appendChild(svgEl("path", { d: "M 1 1.5 L 9 5 L 1 8.5 z", fill: "var(--ring-return)" }));
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+
+    // Main track from node 1 clockwise through node 13
+    const p1 = pts[0];
+    const p13 = pts[12];
+    svg.appendChild(svgEl("path", {
+      d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${rx} ${ry} 0 1 1 ${p13.x.toFixed(1)} ${p13.y.toFixed(1)}`,
+      fill: "none",
+      stroke: "var(--ring-track)",
+      "stroke-width": "2.2"
+    }));
+
+    // Highlighted 13 -> 1 closing arc arching gently across the crown
+    const ctrlY = cy - ry - 30;
+    svg.appendChild(svgEl("path", {
+      d: `M ${(p13.x + 14).toFixed(1)} ${(p13.y - 10).toFixed(1)} Q ${cx} ${ctrlY.toFixed(1)} ${(p1.x - 20).toFixed(1)} ${(p1.y - 11).toFixed(1)}`,
+      fill: "none",
+      stroke: "var(--ring-return)",
+      "stroke-width": "2.6",
+      "stroke-dasharray": "5 4",
+      "marker-end": "url(#arrow-open)"
+    }));
+
+    svg.appendChild(svgEl("text", {
+      x: cx,
+      y: ctrlY + 6,
+      "text-anchor": "middle",
+      fill: "var(--ring-return)",
+      "font-family": "var(--font-mono)",
+      "font-size": "13",
+      "font-weight": "700"
+    }, "13 \u2192 1"));
+
+    // Subtle center caption inside the ring
+    svg.appendChild(svgEl("text", {
+      x: cx,
+      y: cy - 10,
+      "text-anchor": "middle",
+      fill: "var(--ink)",
+      "font-family": "var(--font-serif)",
+      "font-size": "18",
+      "font-weight": "600"
+    }, "13 linked questions"));
+
+    svg.appendChild(svgEl("text", {
+      x: cx,
+      y: cy + 14,
+      "text-anchor": "middle",
+      fill: "var(--muted)",
+      "font-family": "var(--font-sans)",
+      "font-size": "13.5"
+    }, "Select any node to read its question"));
+
+    // 13 interactive nodes
+    pts.forEach((p) => {
+      const g = svgEl("g", {
+        class: "ring-node",
+        role: "button",
+        tabindex: "0",
+        "data-id": p.id,
+        "aria-pressed": p.id === activeQ ? "true" : "false",
+        "aria-label": `Question ${p.id}: ${p.label}`
+      });
+
+      // Generous invisible touch target
+      g.appendChild(svgEl("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: "34", fill: "transparent" }));
+      g.appendChild(svgEl("circle", { class: "node-circle", cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: "20" }));
+      g.appendChild(svgEl("text", { class: "node-num", x: p.x.toFixed(1), y: p.y.toFixed(1) }, String(p.id)));
+
+      // Radial label placement outside the ellipse
+      const cosA = Math.cos(p.angle);
+      const sinA = Math.sin(p.angle);
+      const lx = p.x + cosA * 33;
+      const ly = p.y + sinA * 31;
+      let anchor = "middle";
+      if (cosA > 0.22) anchor = "start";
+      else if (cosA < -0.22) anchor = "end";
+
+      g.appendChild(svgEl("text", {
+        class: "node-label",
+        x: lx.toFixed(1),
+        y: ly.toFixed(1),
+        "text-anchor": anchor
+      }, p.label));
+
+      svg.appendChild(g);
+    });
+  }
+
+  function renderClosingRing() {
+    const svg = els.ringClose;
+    svg.replaceChildren();
+
+    const cx = 280, cy = 148, rx = 165, ry = 88;
+    const pts = QUESTIONS.map((q, i) => ({ ...q, ...ellipsePos(cx, cy, rx, ry, i) }));
+
+    const defs = svgEl("defs");
+    const marker = svgEl("marker", {
+      id: "arrow-close",
+      viewBox: "0 0 10 10",
+      refX: "8",
+      refY: "5",
+      markerWidth: "7.5",
+      markerHeight: "7.5",
+      orient: "auto-start-reverse"
+    });
+    marker.appendChild(svgEl("path", { d: "M 1 1.5 L 9 5 L 1 8.5 z", fill: "var(--ring-return)" }));
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+
+    const p1 = pts[0];
+    const p13 = pts[12];
+    svg.appendChild(svgEl("path", {
+      d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${rx} ${ry} 0 1 1 ${p13.x.toFixed(1)} ${p13.y.toFixed(1)}`,
+      fill: "none",
+      stroke: "var(--ring-track)",
+      "stroke-width": "2"
+    }));
+
+    // Bold highlighted 13 -> 1 return arc
+    const ctrlY = cy - ry - 38;
+    svg.appendChild(svgEl("path", {
+      d: `M ${(p13.x + 14).toFixed(1)} ${(p13.y - 10).toFixed(1)} Q ${cx} ${ctrlY.toFixed(1)} ${(p1.x - 22).toFixed(1)} ${(p1.y - 10).toFixed(1)}`,
+      fill: "none",
+      stroke: "var(--ring-return)",
+      "stroke-width": "3.2",
+      "marker-end": "url(#arrow-close)"
+    }));
+
+    svg.appendChild(svgEl("text", {
+      x: cx,
+      y: ctrlY + 10,
+      "text-anchor": "middle",
+      fill: "var(--ring-return)",
+      "font-family": "var(--font-mono)",
+      "font-size": "14",
+      "font-weight": "700"
+    }, "13 \u2192 1"));
+
+    pts.forEach((p) => {
+      const isEndpoint = p.id === 1 || p.id === 13;
+      const r = isEndpoint ? 19 : 9.5;
+      svg.appendChild(svgEl("circle", {
+        cx: p.x.toFixed(1),
+        cy: p.y.toFixed(1),
+        r: String(r),
+        fill: p.id === 13 ? "var(--ring-return)" : (p.id === 1 ? "var(--accent)" : "var(--surface-2)"),
+        stroke: isEndpoint ? "none" : "var(--border-strong)",
+        "stroke-width": isEndpoint ? "0" : "1.2"
+      }));
+      if (isEndpoint) {
+        svg.appendChild(svgEl("text", {
+          x: p.x.toFixed(1),
+          y: p.y.toFixed(1),
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          fill: p.id === 13 ? "var(--accent-ink)" : "var(--accent-ink)",
+          "font-family": "var(--font-mono)",
+          "font-size": "14",
+          "font-weight": "700"
+        }, String(p.id)));
+      }
+    });
+
+    svg.appendChild(svgEl("text", {
+      x: (p13.x - 28).toFixed(1),
+      y: (p13.y - 4).toFixed(1),
+      "text-anchor": "end",
+      "dominant-baseline": "central",
+      fill: "var(--ink)",
+      "font-family": "var(--font-sans)",
+      "font-size": "14",
+      "font-weight": "600"
+    }, "Closing"));
+
+    svg.appendChild(svgEl("text", {
+      x: (p1.x + 28).toFixed(1),
+      y: (p1.y - 4).toFixed(1),
+      "text-anchor": "start",
+      "dominant-baseline": "central",
+      fill: "var(--ink)",
+      "font-family": "var(--font-sans)",
+      "font-size": "14",
+      "font-weight": "600"
+    }, "Dissonance"));
+  }
+
+  function selectQuestion(id) {
+    activeQ = id;
+    const q = QUESTIONS[id - 1];
+    els.readoutNum.textContent = `Question ${q.id}`;
+    els.readoutText.textContent = q.line;
+    const nodes = els.ringOpen.querySelectorAll(".ring-node");
+    nodes.forEach((n) => {
+      n.setAttribute("aria-pressed", Number(n.getAttribute("data-id")) === id ? "true" : "false");
+    });
+  }
+
+  els.ringOpen.addEventListener("click", (e) => {
+    const node = e.target.closest(".ring-node");
+    if (!node) return;
+    selectQuestion(Number(node.getAttribute("data-id")));
+  });
+
+  els.ringOpen.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const node = e.target.closest(".ring-node");
+    if (!node) return;
+    e.preventDefault();
+    selectQuestion(Number(node.getAttribute("data-id")));
+  });
+
+  els.backBtn.addEventListener("click", () => {
+    selectQuestion(1);
+  });
+
+  // Theme-aware video playback + prefers-reduced-motion compliance
+  function isDarkActive() {
+    const dt = els.root.getAttribute("data-theme");
+    if (dt === "dark") return true;
+    if (dt === "light") return false;
+    return !!(darkMedia && darkMedia.matches);
+  }
+
+  function syncVideos() {
+    const reduce = !!(reducedMotion && reducedMotion.matches);
+    const dark = isDarkActive();
+    const vids = [
+      { el: els.videoGravur, visible: !dark },
+      { el: els.videoGece, visible: dark }
+    ];
+    vids.forEach(({ el, visible }) => {
+      if (!el) return;
+      if (reduce || !visible) {
+        el.removeAttribute("autoplay");
+        el.pause();
+        if (reduce) {
+          try { el.currentTime = 0; } catch (_) {}
+        }
+      } else {
+        const p = el.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    });
+  }
+
+  // Optional same-origin iframe height fit (fails silently if cross-origin sandboxed)
+  function fitIframe(frame, minH) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.body) return;
+      const h = Math.max(minH, doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      if (h > 300 && Math.abs(frame.clientHeight - h) > 6) {
+        frame.style.height = `${h + 4}px`;
+      }
+    } catch (_) {}
+  }
+
+  function bindIframeFit(frame, minH) {
+    if (!frame) return;
+    frame.addEventListener("load", () => {
+      fitIframe(frame, minH);
+      setTimeout(() => fitIframe(frame, minH), 250);
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.body && typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => fitIframe(frame, minH));
+          ro.observe(doc.body);
+        }
+      } catch (_) {}
+    });
+  }
+
+  if (darkMedia && typeof darkMedia.addEventListener === "function") {
+    darkMedia.addEventListener("change", syncVideos);
+  }
+  if (reducedMotion && typeof reducedMotion.addEventListener === "function") {
+    reducedMotion.addEventListener("change", syncVideos);
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const mo = new MutationObserver(syncVideos);
+    mo.observe(els.root, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  renderOpeningRing();
+  renderClosingRing();
+  selectQuestion(1);
+  syncVideos();
+  bindIframeFit(els.frameMoire, 640);
+  bindIframeFit(els.frameCanon, 720);
+}
+</script>
+</body>
+</html>
