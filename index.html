@@ -184,14 +184,17 @@ function lettering(n){
  }
  const ys=[.79,.50,.805,.183,.82,.5,.193,.81,.195,.814,.18,.817,.5];
  [...parts.children].forEach((el,i)=>{
- const u=n-i-1,alpha=ease(.475,.285,abs(u));
+ const u=n-i-1;
+ const alpha=i===6&&u<0?ease(-.305,-.13,u):
+  i===9&&u<0?ease(-.22,-.035,u):i===12&&u<0?ease(-.37,-.16,u):
+  i===8&&u<0?ease(-.34,-.16,u):ease(.475,.285,abs(u));
  el.style.visibility=alpha?'visible':'hidden';if(!alpha)return;
  const k=ys[i],off=k===.5?.045:.065;
  el.style.opacity=alpha;el.style.left='50%';el.style.top=100*(k-off*u)+'%';
  el.style.transform='translate(-50%,-50%) scale('+(1-.07*u)+')';
  })
 }
-function currents(n,a=1){
+function currents(n,a=1,returning=1){
  const tv=ease(.1,1,n),center=h*.414,X=w/2,Y=center;
  const r=min(w*.329,h*.305),rh=r*.62;
  const waveTime=time*.33,lines=small?37:59,R=small?110:205;
@@ -210,6 +213,14 @@ function currents(n,a=1){
  let ry=(g===1?l:1-l)*.93,margin=ry>.74?.15*(1-sqrt(max(0,1-((ry-.74)/.19)**2))):0;
  let B=X+(v*2-1)*r*(.945-margin),C=Y+rh*ry*g;
  const dist=g*(y/h-.5);const safe=small?.35+.118*Math.tanh((dist-.324)*6):.338+.154*Math.tanh((dist-.32)*5.3); y=h*(.5+g*(safe-(small?.015:.073)*edge*edge));y=mix(y,C,tv);x=mix(x,B,tv);
+ if(returning<1){
+  const radius=(.62+.45*k)*min(w*.468,h*.49);
+  const X0=(v*2-1)*max(w*.51,(tall?1.75:1.76)*radius);
+  const Y0=(tall?1.33:1.08)*radius;
+  const corner=max(0,abs(X0)-max(w*.51,(tall?1.75:1.76)*radius)+.39*radius);
+  const Y1=Y0-.39*radius+sqrt(max(0,(.39*radius)**2-corner*corner));
+  x=mix(w*.5+X0,x,returning);y=mix(h*.5+g*Y1,y,returning)
+ }
  if(!j)c.moveTo(x,y);else c.lineTo(x,y)
  }
  stroke(col,col===highlight?1.55:small?.78:.93,a*(.74+.2*sin(PI*k)))
@@ -266,44 +277,56 @@ function tube(n){
  }
 }
 function moire(n){
- const a=bump(2.18,2.88,3.09,3.78,n);
+ const a=bump(2.16,2.74,3.39,3.93,n);
  if(!a)return;
  const x=w/2,y=h*.406,R=min(w*.42,h*.255),L=small?68:121;
  c.save();c.translate(x,y);
  const gap=R*2/L;
+ const tune=ease(2.19,2.85,n),wrap=ease(3.16,3.92,n);
+ // Slow down just around alignment without ever trapping the scroll.
+ const v0=n-3,alignment=v0*(.18+.82*ease(.045,.31,abs(v0)));
  for(let g of [-1,1]){
- c.save();c.rotate(g*(n-3)*.65+dx*.024*g);
+ const turn=g*(alignment*.65+dx*.024)*tune;
+ const co=cos(turn),si=sin(turn);
  for(let j=0;j<L;j++){
  const u=(j+.5)*2/L-1,hh=sqrt(1-u*u);
+ const ang=(g<0?1-u:u+1)*PI;
+ const lo=stripPoint(n,ang,-.5),hi=stripPoint(n,ang,.5);
  c.beginPath();
  for(let i=0;i<=92;i++){
  const v=(i/46-1)*hh,F=sin(v*16+u*6)+.62*sin(u*18-v*7+time*.45);
  const inside=pow(abs(u/.64),6)+pow(abs((v-.08)/.423),6)<1||((v<-.31&&v>-.63)&&abs(abs(u)+v*.89-.01)<.036);
  const wave=abs(v-.08-.15*sin(u*14)*exp(-u*u*12))<.06&&abs(u)<.49;
  const phase=g===1&&inside&&!wave?.5:0;
- c.lineTo(u*R+(F*.78+phase)*gap,v*R)
+ const X=u*R+(F*.78+phase)*gap,Y=v*R;
+ const screenX=u*min(w*.315,h*.36),screenY=(i/46-1)*min(w*.20,h*.20)+h*.094;
+ const fromX=mix(screenX,X*co-Y*si,tune),fromY=mix(screenY,X*si+Y*co,tune);
+ const q=i/92;
+ c.lineTo(mix(fromX,mix(lo[0],hi[0],q)-x,wrap),mix(fromY,mix(lo[1],hi[1],q)-y,wrap))
  }
- stroke(g===1?ink:accent,gap*.43,a*.84)
+ stroke(g===1?ink:accent,mix(gap*.43,.8,wrap),a*(.17+.67*tune)*(1-.51*wrap))
  }
- c.restore()
  }
  c.restore()
 }
-function strip(n){
- let a=bump(3.18,3.89,4.45,4.97,n);if(!a)return;
- const S=min(w*.425,h*.368),cx=w*.5,cy=h*.58;
+// Both the interference pattern and the ribbon sample this surface.
+function stripPoint(n,u,q){
+ const S=min(w*.425,h*.368);
  const yaw=(n-4)*2.45+dx*.67+time*.056,tilt=.81+dy*.85+sin(n*5)*.08;
- let count=240,N=small?26:42,mesh=[];
- for(let i=0;i<=count;i++){
- const u=T*i/count,b=u+yaw;
- let line=[];
- for(let j=0;j<=N;j++){
- const q=j/N-.5,d=q*.6,rr=.78+d*cos(u*1.5+.2);
+ const b=u+yaw,d=q*.6,rr=.78+d*cos(u*1.5+.2);
  const xx=rr*cos(b),yy=rr*sin(b),zz=d*sin(1.5*u+.2);
  const y=yy*cos(tilt)-zz*sin(tilt),z=yy*sin(tilt)+zz*cos(tilt);
- const proj=S*(.96+.23*z)*(.74+a*.26);
- line.push([cx+proj*xx,cy+proj*y,z])
- }
+ const proj=S*(.96+.23*z)*(.74+.26*bump(3.49,3.94,4.38,4.99,n));
+ const enter=ease(4.13,4.88,n);
+ return [w*.5+proj*xx,h*(.58-.20*enter)+proj*y,z]
+}
+function strip(n){
+ const a=bump(3.45,3.86,4.38,4.96,n);if(!a)return;
+ const count=240,N=small?26:42,mesh=[];
+ for(let i=0;i<=count;i++){
+ const u=T*i/count;
+ const line=[];
+ for(let j=0;j<=N;j++)line.push(stripPoint(n,u,j/N-.5));
  mesh.push({line,i,z:line[N/2][2]})
  }
  const byDepth=mesh.slice(0,-1).sort((p,q)=>p.z-q.z);
@@ -321,73 +344,167 @@ function strip(n){
  if(m.i%10===0)segment(A[0][0],A[0][1],A[N][0],A[N][1],shade,.69,a*.41)
  }
 }
+// The outer sixteen frames, the number rings and the two staves share
+// a left-to-right coordinate u on each half. All motion is reversible.
+const bands=16, verse=3;
+const sentence=' THIS SENTENCE HAS NO PROOF IN THIS SYSTEM  •  ';
+const rows=Array.from({length:bands},(_,i)=>i===verse?sentence.repeat(3):repeat(112,k=>String(floor(seed(k*4.9+i)*10))));
+
+// Rasterize the small alphabet once, not every rotated character every frame.
+const alphabet='0123456789'+[...new Set(sentence.trim())].join('');
+const tile=64, atlas=document.createElement('canvas');
+atlas.width=tile*alphabet.length;atlas.height=tile;
+const pen=atlas.getContext('2d');
+pen.textAlign='center';pen.textBaseline='middle';
+const glyphX={};
+for(let i=0;i<alphabet.length;i++){
+ const digit=i<10;
+ pen.font=(digit?'':'bold ')+'48px Menlo,monospace';
+ pen.fillStyle=digit?ink:'#c1f66a';
+ glyphX[alphabet[i]]=i*tile;
+ pen.fillText(alphabet[i],(i+.5)*tile,tile*.5);
+}
+function glyph(letter,x,y,size,angle,alpha){
+ if(letter===' '||alpha<.008||size<1||x<-size||x>w+size||y<-size||y>h+size)return;
+ const co=cos(angle)*dpr,si=sin(angle)*dpr,L=size*tile/48;
+ c.setTransform(co,si,-si,co,x*dpr,y*dpr);
+ c.globalAlpha=cl(alpha);
+ c.drawImage(atlas,glyphX[letter],0,tile,tile,-L/2,-L/2,L,L)
+}
+function framePose(i,n){
+ const r=min(w*.345,h*.206);
+ const t=(bands-1-i)*.098+.39+.075*sin(time*.46)+min(n-5,0)*2.1;
+ const k=exp(.85-t),radius=r*k,rot=t*.73-.59+dx*.35,co=cos(rot),si=sin(rot);
+ return {radius,rot,co,si,x:w*.5+dx*s*.29*(1-k*.35)-radius*(.13*co+.12*si),
+  y:h*.38+dy*s*.27*(1-k*.35)+radius*(.12*co-.13*si),opacity:ease(.04,.24,k)*ease(1.82,.93,k)}
+}
 function gallery(n){
- const a=bump(4.24,4.99,5.24,5.87,n);if(!a)return;
- const x=w*.5,y=h*.38,r=min(w*.345,h*.206);
- for(let i=-21;i<=63;i++){
- const t=i*.098+(n-5)*2.1+(time*.026)%(7*.098),rot=t*.73+dx*.35;
- let radius=r*exp(-t+.85),K=radius/r;
- if(K>4||K<.04)continue;
- c.save();c.translate(x+dx*s*.29*(1-K*.35),y+dy*s*.27*(1-K*.35));c.rotate(rot-.59);c.translate(-radius*.13,radius*.12);
- let al=a*ease(.04,.24,K)*ease(1.82,.93,K);
- box(0,0,2*radius,1.61*radius,0,i%7===0?highlight:accent,i%7===0?2:1,al);
- for(let side of [-1,1])segment(radius*side,-.805*radius,radius*side,.805*radius,ink,1,al*.46)
- if(i%7===0)box(0,0,1.92*radius,1.55*radius,0,ink,.8,al);
- c.restore()
+ const a=bump(4.24,4.99,5.09,5.46,n);if(!a)return;
+ for(let i=-40;i<bands;i++){
+  const f=framePose(i,n);
+  if(f.opacity<=0)continue;
+  const al=a*f.opacity,bright=(i-verse)%7===0;
+  c.save();c.translate(f.x,f.y);c.rotate(f.rot);
+  box(0,0,2*f.radius,1.61*f.radius,0,bright?highlight:accent,bright?2:1,al);
+  if(bright)box(0,0,1.92*f.radius,1.55*f.radius,0,ink,.8,al);
+  c.restore()
  }
+}
+function voice(n,side,u,lane){
+ const r=min(w*.66,h*.57),t=(n-7)*3.7;
+ const bend=impact*exp(-((u-fx)**2)*45)*dy*.24;
+ const line=side*(.22*cos(PI*u+t*.69)+.06*sin(T*u+t+time*.4))+bend+lane*.156*cos(PI*u*.93+t*.17);
+ const eyeR=min(w*.455,h*.432),b=(u-.5)*w/eyeR;
+ const distance=1-b*b;
+ const curve=.5*(distance+sqrt(distance*distance+.008));
+ const lid=h*.417+eyeR*side*((.48-.06*lane)*curve+lane*.019);
+ return mix(h*.567+r*line,lid,ease(7.04,7.81,n))
+}
+function orbitRadius(i){return min(w*.56,h*.475)*(.74+i/(bands-1)*.71)}
+function opening(n){return ease(6.28,6.86,n)}
+function notePoint(n,side,u){
+ const t=opening(n),r=orbitRadius(verse);
+ return [mix(w*.5-r*cos(PI*u),w*u,t),mix(h*.5+side*r*sin(PI*u),voice(n,side,u,0),t)]
 }
 function numbers(n){
- const a=bump(5.13,5.83,6.21,6.93,n);if(!a)return;
- const r=min(w*.56,h*.475),slide=n-6;
- c.save();c.translate(w*.5,h*.5);
- for(let i=0;i<16;i++){
- const f=i/15,R=r*(.74+f*.71),b=(i%2?-1:1)*(.27+.41*f);
- const str=i===3?' THIS SENTENCE HAS NO PROOF IN THIS SYSTEM  •  '.repeat(3):repeat(105,k=>String(floor(seed(k*4.9+i)*10)));
- const size=R*T/str.length*1.06;
- c.font=(i===3?'bold ':'')+size+'px Menlo, monospace';c.textAlign='center';
- c.globalAlpha=a*(i===3?1:.18+.62*seed(i+.1))*ease(1.07,.68,f);c.fillStyle=i===3?highlight:ink;
- const st=b*(2.1*slide+time*.16+dx*.55);
- for(let j=0;j<str.length;j++){
- const z=T*j/str.length+st;
- const X=sin(z)*R,Y=-cos(z)*R;
- const lens=impact*exp(-((X+w*.5-mx)**2+(Y+h*.5-my)**2)/(s*s*.012));
- c.save();c.translate(X*(1+lens*.065),Y*(1+lens*.065));c.rotate(z);c.fillText(str[j],0,0);c.restore()
- }
+ if(n<=5.08||n>=6.86)return;
+ const unfold=opening(n),gather=ease(6.08,6.30,n);
+ c.save();
+ for(let i=0;i<bands;i++){
+  const f=i/(bands-1),isText=i===verse,R=orbitRadius(i),frame=framePose(i,n);
+  const launch=ease(5.10+.105*(1-f),5.86-.09*f,n);
+  const born=ease(5.08+.09*(1-f),5.31+.07*(1-f),n);
+  if(!born)continue;
+  const track=isText?0:i<verse?i-8:i<=8?i-9:i-8;
+  const lane=track/8;
+  const row=isText&&small?sentence.repeat(2):rows[i],amount=row.length;
+  const strength=isText?1:(.24+.55*seed(i+.1))*ease(1.13,.74,f);
+  const opacity=born*mix(frame.opacity,strength,launch);
+  const spin=(i%2?-1:1)*(.33+.45*f)*(1-gather)*(1.45*(n-5.72)+.32*sin(time*.28)+dx*.48);
+  const fade=ease(isText?6.58:6.71,isText?6.32:6.19,n);
+  const pitch=orbitRadius(1)-orbitRadius(0);
+  const typeSize=min(pitch*(isText?1.15:1.01),R*T/amount*(isText?1.34:1.07));
+  const font=mix(frame.radius*7.22/amount,typeSize,launch);
+  const grow=1-ease(6.25,6.68,n);
+  const edge=born*ease(5.82,5.29,n);
+  for(const side of [-1,1]){
+   // The same contour first rounds off the frame, then opens into music.
+   c.beginPath();
+   for(let j=0;j<=112;j++){
+    const u=j/112,x=-cos(PI*u),y=side*sin(PI*u);
+    const rr=frame.radius/max(abs(x),abs(y)/.805);
+    const X=mix(frame.x+rr*(x*frame.co-y*frame.si),w*.5+R*x,launch);
+    const Y=mix(frame.y+rr*(x*frame.si+y*frame.co),h*.5+R*y,launch);
+    c.lineTo(mix(X,u*w,unfold),mix(Y,unfold?voice(n,side,u,lane):Y,unfold))
+   }
+   const lineAlpha=max(edge*frame.opacity,isText?bump(6.16,6.41,6.66,6.82,n):bump(6.18,6.42,6.56,6.79,n)*.37);
+   if(lineAlpha>0)stroke(isText?highlight:accent,isText?1.55:.83,lineAlpha);
+  }
+  if(fade<=0)continue;
+  for(let j=0;j<amount;j++){
+   const theta=T*j/amount,side=j<amount/2?-1:1,u=side<0?2*j/amount:2-2*j/amount;
+   const z=theta-PI/2+spin,co=cos(z),si=sin(z);
+   const sx=-cos(theta),sy=-sin(theta),rr=frame.radius/max(abs(sx),abs(sy)/.805);
+   let X=mix(frame.x+rr*(sx*frame.co-sy*frame.si),w*.5+si*R,launch);
+   let Y=mix(frame.y+rr*(sx*frame.si+sy*frame.co),h*.5-co*R,launch);
+   const lens=impact*launch*(1-gather)*exp(-((X-mx)**2+(Y-my)**2)/(.012*s*s));
+   X+=(X-w*.5)*lens*.065;Y+=(Y-h*.5)*lens*.065;
+   if(unfold){X=mix(X,u*w,unfold);Y=mix(Y,voice(n,side,u,lane),unfold)}
+   glyph(row[j],X,Y,font*grow*(1+lens*.24),z+frame.rot*(1-launch),opacity*fade)
+  }
+  c.setTransform(dpr,0,0,dpr,0,0)
  }
  c.restore()
 }
-
 function music(n){
- const a=bump(6.13,6.93,7.18,7.93,n);if(!a)return;
- const r=min(w*.66,h*.57),cy=h*.567,t=(n-7)*3.7;
- for(let side of [-1,1]){
- function cord(u,m){
- const l=m/4,bend=impact*exp(-((u-fx)**2)*45)*dy*.24;
- const eyelid=ease(7.04,7.81,n),eyeR=min(w*.455,h*.446),b=(u-.5)*w/eyeR;
- return mix(cy+r*(side*(.22*cos(PI*u+t*.69)+.06*sin(2*PI*u+t+time*.4))+bend+l*.156*cos(PI*u*.93+t*.17)),h*.417+eyeR*side*((.48-.06*l)*max(0,1-b*b)+l*.019),eyelid)
- }
- for(let k=-8;k<=8;k++){
- c.beginPath();for(let j=0;j<=156;j++){let u=j/156;c.lineTo(u*w,cord(u,k/2))}
- stroke(side>0?accent:ink,k%4===0?1.6:.76,a*(k%4===0?.9:.38))
- }
- for(let i=0;i<13;i++){
- const z=ease(7.24,7.87,n),u=mix((i+1)/14,.5,z),x=w*u,y=cord(u,0);
- const lit=sound?(side===1?i===beat:12-i===beat):abs(u-.5-.36*sin(t)*side)<.045;
- const r1=cl(1.2-abs(u-.5)*.55)*min(10,w*.012);
- const col=lit?highlight:side===1?accent:ink;
- let h1=y+side*r1*5.6;
- segment(x+r1*.95,y,x+r1*.95,h1,col,1.35,a);
- oval(x,y,r1,r1*.71,col,1.4,a,true,-.48);
- if(lit)oval(x,y,r1*2.3,r1*2.3,col,1,a*.67);
- if((lit||i===6)&&n<7.39){c.globalAlpha=a;c.fillStyle=col;c.textAlign='center';c.font='12px Menlo, monospace';c.fillText(pad(side===1?i+1:13-i),x,h1+side*16+4)}
- }
+ const a=bump(6.44,6.83,7.48,7.94,n);if(n<6.30||n>7.94)return;
+ const merge=ease(7.20,7.58,n),t=(n-7)*3.7;
+ for(const side of [-1,1]){
+  if(a>0)for(let k=-8;k<=8;k++){
+   c.beginPath();
+   const tOpen=opening(n),i=k===0?verse:k<-5?k+8:k<0?k+9:min(k+8,bands-1);
+   const R=orbitRadius(i);
+   for(let j=0;j<=156;j++){
+    const u=j/156;
+    c.lineTo(mix(w*.5-R*cos(PI*u),u*w,tOpen),
+     mix(h*.5+side*R*sin(PI*u),voice(n,side,u,k/8),tOpen))
+   }
+   stroke(side>0?accent:ink,k%4===0?1.6:.76,a*(k%4===0?.9:.38))
+  }
+  for(let i=0;i<13;i++){
+   const mid=i===6,order=(side===1?i:12-i)/12;
+   const birth=ease(6.3+.12*order,6.54+.12*order,n);
+   const alpha=birth*(mid?ease(7.63,7.58,n):ease(7.57,7.18,n));
+   if(!alpha)continue;
+   const u=(i+1)/14;
+   let [x,y]=notePoint(n,side,u);
+   if(mid){
+    // Leave the staves before they become lids; both seventh notes meet.
+    y=mix(y,h*.417,merge)+side*min(w,h)*.049*sin(PI*merge);
+   }
+   const lit=sound?(side===1?i===beat:12-i===beat):abs(u-.5-.36*sin(t)*side)<.045;
+   const r1=min(10,w*.012)*birth,tip=mid?merge:0;
+   const base=side===1?accent:ink;
+   const col=lit?highlight:mid?blend(side===1?[134,191,249]:[192,224,255],[255,241,166],ease(7.10,7.24,n)):base;
+   const stem=ease(6.54,6.82,n)*(1-ease(7.17,7.46,n));
+   let h1=y+side*r1*5.6*stem;
+   segment(x+r1*.95,y,x+r1*.95,h1,col,1.35,alpha*stem);
+   oval(x,y,r1,r1*mix(.71,1,tip),col,1.4,alpha,true,-.48*(1-tip));
+   if(lit)oval(x,y,r1*2.3,r1*2.3,col,1,alpha*.67*(1-tip));
+   if((lit||mid)&&stem>.01){
+    c.globalAlpha=alpha*stem;c.fillStyle=col;c.textAlign='center';c.font='12px Menlo, monospace';
+    c.fillText(pad(side===1?i+1:13-i),x,h1+side*16+4)
+   }
+  }
  }
 }
 function eye(n){
- const a=bump(7.11,7.9,8.33,8.94,n);if(!a)return;
- const r=min(w*.455,h*.432)*(1+ease(8,9.15,n)*2.25),cx=w*.5,cy=h*.417;
+ const a=bump(7.49,7.91,8.33,8.84,n);if(!a)return;
+ const r=min(w*.455,h*.432)*(1+ease(8.06,8.93,n)*3.1),cx=w*.5,cy=h*.417;
  const open=.08+.92*ease(7.11,7.94,n),R=r*.394;
- const X=cx+r*.45*dx,Y=cy+r*.158*dy;
+ const focus=ease(7.58,7.91,n);
+ const gaze=focus*ease(8.69,8.12,n);
+ const X=cx+r*.45*dx*gaze,Y=cy+r*.158*dy*gaze;
  function lid(u){return open*r*.49*(1-u*u)*(.96+.046*cos(u*PI))}
  function outline(){c.beginPath();for(let j=0;j<=140;j++){let v=j/70-1;c.lineTo(cx+r*v,cy-lid(v))}for(let j=140;j>=0;j--){let v=j/70-1;c.lineTo(cx+r*v,cy+lid(v))}c.closePath()}
  for(let side of [-1,1]){
@@ -410,21 +527,21 @@ function eye(n){
  stroke(sub,.67,a*.37)
  }
  }
- dot(X,Y,R,paper,a);
- for(let j=0;j<420;j++){
+ dot(X,Y,R,paper,a*focus);
+ for(let j=0;j<420&&focus>0;j++){
  const angle=j*T/420,t=seed(j*7.1),start=R*(.30+.16*t);
  c.beginPath();
  for(let i=0;i<=14;i++){
- const u=i/14,r1=mix(start,R*(.94+.06*seed(j+3)),u),rot=angle+.033*sin(7*u+angle*12+time*.57);
+ const u=i/14,r1=mix(min(10,w*.012),mix(start,R*(.94+.06*seed(j+3)),u),focus),rot=angle+.033*sin(7*u+angle*12+time*.57);
  c.lineTo(X+r1*cos(rot),Y+r1*sin(rot))
  }
  stroke(j%6===0?highlight:j%3?accent:ink,j%6===0?1.6:j%4?.7:1.25,a*(.25+.73*t))
  }
- for(let i=0;i<13;i++)oval(X,Y,R*(1-i*.009),R*(1-i*.009),ink,.62,a*(.8-i*.045));
- const pupil=R*(.36+.04*sin(time*1.2));
- dot(X,Y,pupil,highlight,a);
+ for(let i=0;i<13;i++)oval(X,Y,R*(1-i*.009),R*(1-i*.009),ink,.62,a*focus*(.8-i*.045));
+ const pupil=mix(min(10,w*.012),R*(.36+.04*sin(time*1.2)),focus);
+ dot(X,Y,pupil,highlight,ease(7.56,7.58,n)*ease(8.76,8.33,n));
  oval(X,Y,pupil*1.12,pupil*1.12,highlight,1.25,a);
- dot(X-.093*R,Y-.17*R,R*.079,paper,a);dot(X-.19*R,Y-.06*R,R*.027,paper,a);
+ dot(X-.093*R,Y-.17*R,R*.079,paper,a*focus);dot(X-.19*R,Y-.06*R,R*.027,paper,a*focus);
  c.restore()
 }
 function sourceTV(){
@@ -451,18 +568,22 @@ function sourceTV(){
 }
 const shards=sourceTV();
 function shadow(n){
- const a=bump(8.31,9.02,10.06,10.65,n);if(!a)return;
- let p=ease(9.02,9.98,n),r=min(w*.32,h*.302);
+ const a=bump(8.32,8.84,10.06,10.65,n);if(!a)return;
+ let p=ease(9.02,9.82,n),r=min(w*.32,h*.302);
  const cy=h*mix(.59,.47,p);
  for(let j=0;j<13;j++){
  const i=(j*7)%13,q=(i+.5)/13-.5,base=q*600/275;
- const X=w*.5+mix(w*(j/12-.5)*.883+dx*s*(seed(i)-.5)*.21,r*base,p),
- Y=cy+((seed(j+.43)-.5)*s*.51+sin(time*.91+j*7)*s*.014+dy*s*(seed(i+5)-.5)*.31)*(1-p);
- const rot=mix(1.13*sin(i*8.2+time*.38)+dx*.56,0,p)+(n>10?.55*(n-10)**2*sin(i):0);
- const sc=mix(.53+.17*cos(j+time*.35),1,p);
- const drop=(1-p)*s*.084;
+ const release=ease(8.39+.065*seed(i),8.95+.045*seed(i+7),n);
+ const theta=T*j/13-.5*PI;
+ const eyeRadius=min(w*.455,h*.432)*.394*(1+ease(8.06,8.93,n)*3.1);
+ const offset=eyeRadius*(.46+.18*seed(i));
+ const X=mix(w*.5+offset*cos(theta),w*.5+mix(w*(j/12-.5)*.883+dx*s*(seed(i)-.5)*.21,r*base,p),release),
+ Y=mix(h*.417+offset*sin(theta),cy+((seed(j+.43)-.5)*s*.51+sin(time*.91+j*7)*s*.014+dy*s*(seed(i+5)-.5)*.31)*(1-p),release);
+ const rot=mix(theta+PI/2,mix(1.13*sin(i*8.2+time*.38)+dx*.56,0,p),release)+(n>10?.55*(n-10)**2*sin(i):0);
+ const sc=mix(.053,mix(.53+.17*cos(j+time*.35),1,p),release);
+ const drop=(1-p)*s*.084*release;
  const h1=shards[i][0][2];const y0=Y+sc*r*h1*cos(rot),x0=X-sc*r*h1*sin(rot);
- segment(x0,0,x0,y0,ink,.66,.32*a*(1-p));dot(x0,y0,2.8,highlight,a*(1-p));
+ segment(mix(w*.5+eyeRadius*cos(theta),x0,release),mix(h*.417+eyeRadius*sin(theta),0,release),x0,y0,ink,.82,.52*a*(1-p));dot(x0,y0,2.8,highlight,a*(1-p));
  for(let lay of [0,1]){
  c.save();c.translate(X+drop*(1-lay)*.7,Y+drop*(1-lay));c.rotate(rot);c.scale(sc*r,sc*r);
  c.beginPath();for(let [l,u,y] of shards[i]){const stretch=ease(10.01,10.8,n),drift=stretch*sin(y*7+i*.25)*.52;c.moveTo(l-base+drift-stretch*.56,y*(1-stretch*.64));c.lineTo(u-base+drift+stretch*.56,y*(1-stretch*.64))}
@@ -471,65 +592,93 @@ function shadow(n){
  }
  }
 }
+// A circular gesture in the water sets the direction of the next turn.
+let spinIntent=0,spinCarry=0,lastWater=null;
+function stir(x,y){
+ if(pos<10.42||pos>11.68||media.matches){lastWater=null;return}
+ const now=performance.now();
+ if(lastWater&&now-lastWater.t<120){
+  const vx=x-lastWater.x,vy=y-lastWater.y;
+  const cross=(x-w*.5)*vy-(y-h*.6)*vx;
+  const turn=cross/(s*s)*8-vx/s*.38;
+  spinIntent=cl((spinIntent*.93+turn+1)/2)*2-1;
+ }
+ lastWater={x,y,t:now}
+}
+// The braid and the finished diagram use the same projected loop.
+function modelPoint(n,t,u=0,v=0){
+ const R=min(w*.292,h*.243),tilt=.71+dy*.58;
+ const turn=ease(11.25,12.83,n);
+ const rot=(n-12)*2.3+dx*.52+spinCarry*turn*T;
+ const a=t+rot+1.89,x=(1+u)*cos(a),y=(1+u)*sin(a);
+ const z=.185*sin(3*t+time*.45)+v;
+ const b=y*cos(tilt)-z*sin(tilt),d=y*sin(tilt)+z*cos(tilt);
+ return [w*.5+R*(x+.22*b)*(1+.16*d),h*.4+R*(b-.17*x)*(1+.16*d),d]
+}
+function filament(n,t,f,phase){
+ const u=t*T,k=cl(sin(t*PI));
+ const twist=ease(.23,.37,t)*ease(.61,.47,t),fib=ease(.46,.61,t)*ease(.83,.70,t),plume=ease(.7,.86,t);
+ const b=phase+u*12+time*.72;
+ const v=.115*f+.075*twist*cos(b)+fib*f*.124*sin(u*8+(f+.5)*55)+plume*.14*f*sin(u*19);
+ const q=.14*f+.084*twist*sin(b)+.13*f*fib*sin(u*6+(f+.5)*55*4+time*.85)+plume*.14*f*sin(u*18);
+ return modelPoint(n,u,q*(.48+.65*k),v*k)
+}
 function fountain(n){
- const a=bump(10.08,10.65,11.78,11.998,n);if(!a)return;
+ const a=bump(10.08,10.65,11.825,11.995,n);if(!a)return;
  const cy=h*.6,base=min(s*.232,w*.296),count=small?74:110;
  const v=[[-.29,-.045,.72,5.6],[-.048,.088,.58,-5.7],[.194,-.05,.77,6.2],[.435,.121,.54,-5.6]];
- const t=(n-11),twist=ease(10.43,11.55,n),wind=ease(11.05,11.95,n),unroll=ease(10.1,10.78,n);
+ const t=(n-11),twist=ease(10.43,11.55,n),wind=ease(11.14,11.88,n),unroll=ease(10.1,10.78,n);
  const wells=v.map(([u,b,k,Z],i)=>[w*(.5+u+t*.12)+sin(time*.43+i*3)*base*.064,cy+s*b+cos(i+time*.39)*base*.075,base*k,Z+sin(time*.26)*.38]);
- wells.push([mx,my,base*.83,impact*4.4]);
+ wells.push([mx,my,base*.83,impact*(4.4+spinCarry*2.6)]);
  for(let i=0;i<count;i++){
  const f=i/(count-1)-.5,k=i%3,phi=k*T/3;
  c.beginPath();
- for(let j=0;j<=320;j++){
- let u=j/320,x=w*(u*1.12-.06);
+ const samples=small?320:480;
+ for(let j=0;j<=samples;j++){
+ let u=j/samples,x=w*(u*1.12-.06);
  let raw=base*(f*1.2+.22*sin(u*7+time*.3+f*.79));
  let braid=base*(.46*sin(u*18+phi+time*.64)+.33*f);
  let fac=ease(.92-.66*twist,1.24-.52*twist,u);
  let y=cy+mix(raw,braid,fac);
  for(const A of wells){
  const x1=x-A[0],y1=y-A[1],z=(x1*x1+y1*y1)/(A[2]*A[2]);
- if(z<3.8){let b=A[3]*exp(-z*1.5)*(1-.85*fac)*(1-t*.16)*unroll*(1-wind);
+ if(z<4.8){let b=A[3]*exp(-z*1.5)*ease(4.8,2.1,z)*(1-.85*fac)*(1-t*.16)*unroll*(1-wind);
  x=A[0]+x1*cos(b)-y1*sin(b);y=A[1]+x1*sin(b)+y1*cos(b)}
  }
  const stretch=mix(.62,1,unroll);
  x=(x-w/2)*stretch+w/2;y=mix(h*.47+base*(f*.98+.13*sin(6*u+f*4)),y,unroll);
  if(wind>0){
- const b=(u-.5)*T*wind,rad=w*1.12/(wind*T),along=(x-w/2)*T*wind/(w*1.12);
- let X=sin(along)*(rad+y-cy),Y=(1-cos(along))*rad+cos(along)*(y-cy);
- const distance=1.0+wind*(min(w*.292,h*.243)*T/(w*1.12)-1.0);
- x=w/2+X*distance;y=cy+Y*distance*(1-.24*wind)-wind*min(w*.295,h*.416);
+ const pt=filament(n,u,f,phi);
+ // Lift the centre first, then pull both free ends into the same seam.
+ const join=wind*wind*(3-2*wind)+.46*sin(PI*wind)*(.5-abs(u-.5));
+ const reach=cl(join);
+ x=mix(x,pt[0],reach);
+ y=mix(y,pt[1],reach)-s*.13*sin(PI*wind)*sin(PI*u)
  }
  c.lineTo(x,y)
  }
  stroke(i%11===2?highlight:[ink,accent,shade][k],i%11===2?1.75:small?.74:1,a*(.49+.44*cos(f*PI)))
  }
 }
+function plate(n,i){
+ const t=T*i/13;
+ return [[-.18,-.25],[.23,-.25],[.23,.25],[-.18,.25]].map(([u,v])=>modelPoint(n,t,u,v))
+}
 function specimen(n){
- let a=bump(11.5,11.99,12.3,12.88,n);if(!a)return;
- const R=min(w*.292,h*.243),cx=w*.5,cy=h*.40,tilt=.71+dy*.58,rot=(n-12)*2.3+dx*.52;
- function point(t,u=0,v=0){
- let angle=t+rot+1.89;
- let x=(1+u)*cos(angle),y=(1+u)*sin(angle),z=.185*sin(3*t+time*.45)+v;
- let b=y*cos(tilt)-z*sin(tilt),d=y*sin(tilt)+z*cos(tilt);
- return [cx+R*(x+.22*b)*(1+.16*d),cy+R*(b-.17*x)*(1+.16*d),d]
- }
+ let a=bump(11.68,11.99,12.31,12.70,n);if(!a)return;
+ const R=min(w*.292,h*.243);
+ const point=(t,u,v)=>modelPoint(n,t,u,v);
  for(let i=0;i<13;i++){
- let t=T*i/13;let P=point(t,-.18,-.25),Q=point(t,.23,-.25),V=point(t,.23,.25),Z=point(t,-.18,.25);
- c.beginPath();for(let pt of [P,Q,V,Z])c.lineTo(pt[0],pt[1]);c.closePath();stroke(i?ink:highlight,i?.85:1.7,a*.68);
+ const t=T*i/13;
+ c.beginPath();for(const pt of plate(n,i))c.lineTo(pt[0],pt[1]);c.closePath();stroke(i?ink:highlight,i?.85:1.7,a*.68*ease(12.41,12.24,n));
  let mark=point(t,.35,.06);
- c.font=(small?10:13)+'px Menlo,monospace';c.textAlign='center';c.fillStyle=i===0?highlight:ink;c.globalAlpha=a;c.fillText(pad(i+1),max(15,min(w-15,mark[0])),mark[1])
+ c.font=(small?10:13)+'px Menlo,monospace';c.textAlign='center';c.fillStyle=i===0?highlight:ink;c.globalAlpha=a*ease(12.49,12.21,n);c.fillText(pad(i+1),max(15,min(w-15,mark[0])),mark[1])
  }
  for(let i=0;i<56;i++){
  const f=i/55-.5,phase=T*(i%3)/3;
  c.beginPath();
  for(let j=0;j<=368;j++){
- const t=j/368,u=t*T,k=cl(sin(t*PI));
- const twist=ease(.23,.37,t)*ease(.61,.47,t),fib=ease(.46,.61,t)*ease(.83,.70,t),plume=ease(.7,.86,t);
- let b=phase+u*12+time*.72;
- let v=.115*f+.075*twist*cos(b)+fib*f*.124*sin(u*8+i)+plume*.14*f*sin(u*19);
- let q=.14*f+.084*twist*sin(b)+.13*f*fib*sin(u*6+i*4+time*.85)+plume*.14*f*sin(u*18);
- let p=point(u,q*(.48+.65*k),v*k);
+ const p=filament(n,j/368,f,phase);
  c.lineTo(p[0],p[1])
  }
  stroke(i%3===0?ink:accent,small?.69:.94,a*.69)
@@ -545,14 +694,34 @@ function specimen(n){
 function closeLoop(n){
  if(n<12.16)return;
  const u=ease(12.2,13.54,n),Y=h*.5;
- if(n>13.15)currents(0,ease(13.15,14,n));
- const a=bump(12.17,12.93,13.37,13.96,n);
+ if(n>13.14)currents(0,ease(13.14,13.81,n),ease(13.16,13.9,n));
+ const a=bump(12.23,12.53,13.37,13.96,n);
  const size=min(w*.468,h*.49);
  for(let j=0;j<40;j++){
- let r=(.62+j*.025)*(1+ease(13.14,14,n)*2.8)*size;
+ let r=(.62+j*.025)*(1+ease(13.14,13.79,n)*1.38)*size;
  let ww=r*(tall?1.75:1.76),hh=r*(tall?1.33:1.08),theta=(1-u)**4*PI*.58+j*.001;
- c.save();c.translate(w*.5+dx*(1-u)*s*.42,Y+dy*(1-u)*s*.45);c.rotate(theta);
- box(0,0,ww*2,hh*2,.39*r,j%4?accent:highlight,.89,a*(.87-j*.017));c.restore()
+ const cx=w*.5+dx*(1-u)*s*.42,cy=Y+dy*(1-u)*s*.45;
+ const unfold=ease(12.27+.095*j/39,12.79+.065*j/39,n);
+ const colour=j%4?accent:highlight,opacity=a*(.87-j*.017);
+ if(unfold===1){
+  c.save();c.translate(cx,cy);c.rotate(theta);
+  box(0,0,ww*2,hh*2,.39*r,colour,.89,opacity);c.restore();
+  continue
+ }
+ // Each plate of the model fans out into three nested screen outlines.
+ const corners=plate(n,j%13).map(([x,y],k)=>{
+  const U=k===0||k===3?-ww:ww,V=k<2?-hh:hh;
+  return [mix(x,cx+U*cos(theta)-V*sin(theta),unfold),
+          mix(y,cy+U*sin(theta)+V*cos(theta),unfold)]
+ });
+ c.beginPath();
+ for(let k=0;k<4;k++){
+  const [x,y]=corners[k],[a0,b0]=corners[(k+3)%4],[a1,b1]=corners[(k+1)%4];
+  const r0=unfold*.39*r/(2*(k%2?ww:hh)),r1=unfold*.39*r/(2*(k%2?hh:ww));
+  c.lineTo(mix(x,a0,r0),mix(y,b0,r0));
+  c.quadraticCurveTo(x,y,mix(x,a1,r1),mix(y,b1,r1))
+ }
+ c.closePath();stroke(colour,.89,opacity)
  }
 }
 let sound=false,ac,master,prevTone=-1;
@@ -577,6 +746,8 @@ function draw(now){
  impact=mix(impact,media.matches?0:cl((moving+3000-now)/1400),follow);dx=(fx-.5)*impact;dy=(fy-.5)*impact;
  if(!media.matches)time+=dt;
  const n=pos;
+ if(n<10.22||n>13.5||media.matches){spinIntent=spinCarry=0;lastWater=null}
+ spinCarry=mix(spinCarry,spinIntent,1-exp(-dt*4));
  if(!auto&&abs(n-drawn)<.00004&&impact<.001&&(media.matches||n>9.99&&n<10.055||n>12.99&&n<13.17))return;
  if(round(n)!==round(drawn)&&n>0.5&&n<13.5)ping([146,196,220,261,293,330,392,440,392,330,293,220,146][round(n)-1],.075,0,2);
  if(n>6.46&&n<7.55){
@@ -600,7 +771,7 @@ function jump(i){
  stop();menu.close();scrollTo({top:unit*i,behavior:media.matches||abs(i-pos)>2?'instant':'smooth'});
  if(abs(i-pos)>2)pos=target=i;
 }
-function pointer(e){if(e.pointerType==='touch'&&e.type==='pointermove')return;tx=e.clientX/w;ty=e.clientY/h;moving=performance.now()}
+function pointer(e){stir(e.clientX,e.clientY);if(e.pointerType==='touch'&&e.type==='pointermove')return;tx=e.clientX/w;ty=e.clientY/h;moving=performance.now()}
 addEventListener('pointermove',pointer,{passive:true});addEventListener('pointerdown',pointer,{passive:true});
 addEventListener('scroll',()=>{if(!auto)target=cl(scrollY/(unit*14))*14},{passive:true});
 addEventListener('resize',resize);addEventListener('wheel',e=>{if(auto)stop();if(e.deltaY>0&&pos>13.996&&target>13.996)jump(0)},{passive:true});
