@@ -1,20 +1,28 @@
-# A strange loop
+[![A strange loop — Enter the visual essay. A pale yellow pupil floats inside an eye drawn in blue lines.](preview/strange-loop.png)](https://beysa.github.io/strange-loop/)
 
-A static web page that visualizes a thirteen-question conversation about strange loops. The conversation runs from a moment of dissonance in *The Midnight Gospel*, through Hofstadter, Escher, Gödel, Bach and Leonardo, and ends with the question of whether a language model could itself be such a loop.
+**[Enter the loop ↗](https://beysa.github.io/strange-loop/)** · Scroll at your own pace or press **Play**. Turn on **Sound** to hear the score.
 
-[Follow the thread](https://beysa.github.io/strange-loop/) by scrolling, or choose **Play** to follow it automatically. Move the pointer to bend the lines, guide the eye and stir the water. **Sound** is optional. **Index** jumps to a question and **Read more** opens its short essay.
+I was watching *The Midnight Gospel* with an MIT lecture on *Gödel, Escher, Bach* playing in the background. For a second, the cartoon seemed to finish the professor’s sentence.
 
-Open `index.html` locally to run the visual essay offline. All drawing and sound are generated in the browser.
+Thirteen questions followed. How did the gallery get inside Escher’s print? What did Leonardo see in a curl of water? And when a language model says “I”, who’s speaking?
+
+Try moving your cursor across the water. In the Bach scene, listen for the moment the thirteen-note melody meets itself coming the other way.
+
+## Behind the piece
+
+The drawings and music are generated in your browser. Open `index.html` to run the essay offline. No build step or external dependencies are needed.
+
+**Index** lets you revisit any question. **Read more** opens the note behind it. The notes grew out of an exported conversation. Names and citations in the original thread haven’t been independently verified.
 
 ## A strange loop, in four instruments
 
-[The original exhibition](https://beysa.github.io/strange-loop/instruments.html) is preserved in `instruments.html`. Four instruments each walk the same thirteen steps, going from 1 to 13 and curving back to 1.
+[Visit the original exhibition ↗](https://beysa.github.io/strange-loop/instruments.html)
 
-- **Moiré slide deck** (`moire.html`): stack the slides and align them, and a hidden image appears.
-- **Crab-canon score** (`canon.html`): one score that reads forward and backward at the same time.
-- **Anamorphic shadow box**: thirteen hanging pieces whose shadows form one image, but only from one angle. Rendered in Blender.
-- **Leonardo vortex vitrine**: one closed stream that passes through thirteen glass plates. Rendered in Blender.
+The first version traces the same thirteen questions from the first to the last and back again, in four different ways.
 
-Both versions run without a build step or external dependencies.
+- [Moiré slide deck](https://beysa.github.io/strange-loop/moire.html) — Align the layers to reveal a hidden image.
+- [Crab canon](https://beysa.github.io/strange-loop/canon.html) — Read one score in both directions at once.
+- **Anamorphic shadow box** — From one angle, thirteen hanging pieces cast a single image.
+- **Leonardo vortex** — A stream winds through thirteen glass plates and returns to its source.
 
-The page was made from an exported conversation thread. Names and citations in that thread have not been independently checked.
+The shadow box and vortex were rendered in Blender.
