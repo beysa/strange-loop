@@ -87,6 +87,11 @@ dialog .heading button{font-size:29px;width:40px}
 }
 @media(max-height:560px){header{top:2px}footer{bottom:2px}#scroll,#read{bottom:0}h1{font-size:18vh;line-height:.9}h1 i{display:inline;font-size:1em}.part p,.part.small p{display:none}.part h2,.part.small h2{font-size:7vh}#start p{font-size:17px}#start .meta{font-size:9px}}
 @media(max-width:760px) and (min-height:561px) and (max-height:650px){.part h2,.part.small h2{font-size:26px}.part p,.part.small p{font-size:14px;line-height:1.3;margin-top:6px;max-width:37ch}}
+
+.listening #status:not(:empty){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.listening #status:not(:empty):after{content:attr(data-cue);font:italic 16px/1.1 var(--serif);color:var(--nav-highlight);text-transform:none;letter-spacing:.01em}
+@media(max-width:760px){.listening #status:not(:empty):after{font-size:14px}}
+@media(max-height:480px){.listening #status:after{display:none}}
 </style>
 <div id="view">
 <canvas aria-hidden="true"></canvas>
@@ -178,6 +183,7 @@ function lettering(n){
  let j=round(n);if(j===14)j=0;
  if(currentStep!==j||beginLast!==(n>13.45)){currentStep=j;beginLast=n>13.45;
  $('#status').textContent=j?pad(j)+' / 13   ·   '+Q[j-1][0]:'';
+ $('#status').dataset.cue=j?partsHeard[j]:'';
  $('.prompt').hidden=!!j;$('#scroll').hidden=!!j;$('#read').hidden=!j;
  $('#scroll').firstChild.textContent=n>13.45?'Begin again':'Scroll to follow';
  [...ticks.children].forEach((el,i)=>{el.className=j===i+1?'active':j>i+1?'done':''});
@@ -727,26 +733,133 @@ function closeLoop(n){
 // One thirteen-note theme, written for the thirteen questions.
 // Audio time owns the pulse, so stopping on a drawing never stalls a chord.
 const melody=[69,74,76,72,69,67,65,64,65,69,67,65,62];
-const attacks=[0,3,4,6,9,11,14,17,19,22,24,25,28];
+// Heights of the first 13 nontrivial zeros above the real axis.
+// https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros1
+const heights=[14.134725142,21.022039639,25.01085758,30.424876126,32.935061588,37.586178159,40.918719012,43.327073281,48.005150881,49.773832478,52.970321478,56.446247697,59.347044003];
+const zetaTime=heights.map(x=>(x-heights[0])/(heights[12]-heights[0]));
 const touch=[.81,.96,.66,.76,.68,.53,.89,.59,.72,.84,.65,.54,.79];
-const harmony=[
- [0,38,45,53,64],[6,41,48,57,67],[11,36,43,52,62],
- [14,34,41,50,57],[17,38,45,53,64],[22,41,48,57,60],
- [24,43,50,58,65],[28,38,45,52,57]
-];
-// Reharmonise the next statement without losing the contour of the theme.
-const alternate=[
- [0,34,41,50,57],[6,41,48,57,64],[11,40,47,55,62],
- [14,38,45,53,60],[17,33,40,48,55],[22,38,45,53,60],
- [24,36,43,52,62],[28,34,41,50,57]
-];
-const pulse=1/(.122*16),canonPulse=1/(.122*13);
+// Four voices, thirteen questions. One phrase occupies one scroll scene.
+// Its thirteen attack positions retain the relative spacings of the zeros.
+const span=1/.122;
+const pulseGrid=[...zetaTime.map(x=>x*span*12/13),span];
+const partsHeard=['Felt piano','Flute · piano','Nylon guitar','Piano · flute','Strings','Guitar · piano','Piano · strings','Piano · cello','Felt piano','Four soloists','Quartet','Nylon guitar','Flute · piano','Quartet · piano','Felt piano'];
+const P=0,G=1,R=2,S=3;
+function passage(scene,cycle=0){
+ const rows=[],z=pulseGrid,alt=cycle%2;
+ // The 14th position marks the end of a phrase, never an extra attack.
+ function put(k,i,n,v,len=1,pan=0,delay=0){
+  if(v<=0)return;
+  if(alt&&scene!==7){pan*=-.78;if(i%3===1)v*=.82}
+  rows.push({k,i,n,v,pan,at:z[i]+delay,len:max(.12,z[min(13,i+len)]-z[i]-.035)})
+ }
+ function line(k,indices,pitches,level,pan=0,end=13){
+  indices.forEach((i,j)=>{
+   const p=pitches[j],steps=(indices[j+1]??end)-i;
+   put(k,i,p,level*(.79+.23*touch[i])*(alt&&j%3===1?.76:1),steps,pan)
+  })
+ }
+ // A sustained bass and a changing inner voice, both played sul tasto.
+ function ground(roots,inner,gain=1){
+  const slots=roots.length===2?[0,6]:[0,3,6,9];
+  line(S,slots,roots,.41*gain,-.1);
+  if(inner)line(S,slots,inner,.25*gain,.26)
+ }
+ function piano(i,n,level=.55,len=2,pan=-.16){put(P,i,n,level,len,pan)}
+ function nylon(i,n,level=.57,pan=.27){put(G,i,n,level,2,pan)}
+ const all=melody.map((_,i)=>i);
+ switch(scene){
+  case 14: // Return to the two opening notes, then settle on D.
+   piano(0,50,.63,5);piano(0,69,.83,3,.06);piano(1,74,.76,3,.12);
+   piano(2,62,.6,4,.04);piano(5,57,.46,2);piano(7,65,.65);piano(10,64,.49);
+   break;
+  case 0:
+   piano(0,50,.66,5);piano(0,69,.87,3,.06);piano(1,74,.76,3,.12);
+   piano(2,76,.6,3,.2);piano(3,72,.59,3,.07);piano(4,69,.61);
+   piano(6,53,.49,4);piano(6,65,.67);piano(8,64,.5);piano(10,69,.62);piano(12,62,.72);
+   break;
+  case 1: // Two speakers. Piano in the gaps between breaths.
+   line(R,[0,2,3,6,8,10],[69,74,72,69,67,65],.86,.13,12);
+   piano(0,38,.63,5);piano(1,57,.48);piano(3,53,.44);piano(4,60,.6);
+   piano(6,34,.56,5);piano(7,53,.55);piano(9,57,.49);piano(12,50,.57);
+   break;
+  case 2: // A plucked phrase produces a smaller copy of itself.
+   ground([38,36],[53,52],.8);
+   [0,4,8].forEach((i,j)=>{
+    const n=[50,48,53][j],a=.94-j*.09;
+    nylon(i,n,a,-.35);nylon(i+1,n+7,a*.9,-.12);nylon(i+2,n+12,a,.17);nylon(i+3,n+16+(j?0:-1),a*.86,.4);
+    if(!alt)piano(i+2,n+12,.27,2,-.41)
+   });
+   nylon(12,67,.69);break;
+  case 3: // Two independent lines find the same A.
+   line(P,[0,1,3,4,6,7,8,10,12],[62,65,69,72,69,67,65,64,62],.87,-.23);
+   line(R,[0,2,4,6,9,11],[57,60,64,69,67,65],.79,.25);
+   ground([41,38],null,.83);break;
+  case 4: // Overlapping registers make the climb fold back to its start.
+   ground([34,36,38,41],null,.88);
+   line(S,[0,1,2,3,4,5,6,7,8,9,10,11,12],[50,52,53,55,57,58,60,62,64,65,67,69,70],.74,.16);
+   [0,3,6,9,12].forEach((i,j)=>piano(i,[62,67,72,65,58][j],.65,3,-.26));
+   break;
+  case 5: // Each player finishes the other's contour.
+   ground([34,41,36,38],[53,57,55,53],.83);
+   const frame=[62,65,69,72,69,65,62,65,69,72,69,65,62];
+   frame.forEach((n,i)=>{
+    put(i<6?G:P,i,n,.77,2,i<6?-.29:.29);
+    if(i%2===0)put(i<6?P:G,i,frame[12-i]-12,.51,3,i<6?.28:-.28,.018)
+   });break;
+  case 6: // The arithmetic is exposed before the canon.
+   line(S,[0,3,6,9],[38,41,43,45],.61,-.13);
+   line(S,[0,3,6,9],[57,60,58,61],.38,.21);
+   line(P,all,[50,57,62,53,60,65,55,62,67,57,61,64,69],.86,-.12);
+   break;
+  case 7: // At slot 7, F4 and F3 sound an octave apart.
+   all.forEach(i=>{
+    put(P,i,melody[i],touch[i]*(i===6?1.21:1.06),1,-.29);
+    put(S,i,melody[12-i]-12,touch[12-i]*(i===6?1.09:.92),1,.29)
+   });break;
+  case 8: // The eye opens onto a single piano.
+   piano(0,53,.62,5);piano(0,65,.9,4,.11);piano(2,64,.62,3,.13);
+   piano(4,57,.59,4);piano(5,62,.76,5,.06);
+   piano(8,50,.51,5);piano(9,53,.4,3);piano(11,69,.56,2,.09);
+   break;
+  case 9: // The fragments take turns. Empty positions belong to the score.
+   put(G,0,50,.91,3,-.4);put(G,1,57,.81,2,-.25);
+   put(R,2,65,.74,2,.32);put(S,4,48,.72,3,-.13);
+   piano(6,64,.79,2,.31);piano(7,67,.65,2,.35);
+   put(R,9,62,.74,3,.24);nylon(11,57,.59,-.3);
+   break;
+  case 10: // The same four sources now carry a continuous line.
+   ground([38,36,34,41],[53,52,53,57],.78);
+   all.forEach(i=>{
+    const k=[G,G,P,R,R,R,S,S,P,G,P,P,G][i];
+    put(k,i,melody[i],.8,1,[-.06,-.34,.21,.38][k])
+   });
+   put(R,9,60,.43,4,.29);break;
+  case 11: // Water. The arpeggio travels across the stereo field.
+   ground([38,41,36,34],[53,57,52,53],.91);
+   const ripple=[50,57,65,69,65,60,55,60,64,65,62,57,53];
+   ripple.forEach((n,i)=>nylon(i,n,.88*(.92+.14*cos(i*1.1)),.51*sin(i*PI/6)));
+   [0,3,6,9].forEach((i,j)=>piano(i,[62,72,67,65][j],.46,3,.22));
+   break;
+  case 12: // The reply uses precisely the intervals of the question.
+   line(R,[0,1,2,3],[57,62,64,60],.85,-.26,5);
+   [6,7,8,9].forEach((i,j)=>piano(i,[69,74,76,72][j],.84,2,.27));
+   ground([38,38],[53,57],.8);
+   put(R,10,57,.67,3,-.26);piano(11,69,.51,2,.27);break;
+  case 13: // All four speak. The opening piano survives the cadence.
+   line(S,[0,3,6],[34,36,38],.62,-.14,11);
+   line(R,[0,2,3,5,6],[62,65,67,64,65],.63,.24,9);
+   [0,1,2,3,4,5,6,7].forEach((i,j)=>nylon(i,[46,53,58,48,55,60,50,57][j],.59,-.37));
+   line(P,all,melody,.83,.04);
+   piano(9,50,.42,4,-.13);piano(12,50,.47,1);break;
+ }
+ return rows.sort((a,b)=>a.at-b.at)
+}
 let sound=false,ac,score,timer,sleepTimer;
 function instrument(ctx){
  const out=ctx.createGain(),room=ctx.createConvolver(),wet=ctx.createGain();
  const input=ctx.createGain(),space=ctx.createGain(),rate=ctx.sampleRate;
  input.connect(out);input.connect(room);room.connect(wet);wet.connect(out);
- space.connect(room);wet.gain.value=.32;
+ space.connect(room);wet.gain.value=.25;
  // Short, dark stereo room. Seeded reflections make the same mix offline.
  let state=149;
  function noise(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2147483648-1}
@@ -762,101 +875,158 @@ function instrument(ctx){
  }
  room.buffer=ir;
  const hz=m=>440*pow(2,(m-69)/12);
- // Slightly inharmonic, gently detuned strings and a muted attack.
- const keyWave=ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.27,.11,.043,.028,.006]));
- const bowWave=ctx.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.22,.055,.012]));
- const felt=ctx.createBuffer(1,round(rate*.07),rate);
- let value=0;
- for(let i=0;i<felt.length;i++){
-  value=.78*value+.22*noise();
-  felt.getChannelData(0)[i]=value*exp(-i/(rate*.009))*min(1,i/60);
- }
- function play(note,t,strength,pan=0,kind='key',length=3.7){
-  const bed=kind==='air',spark=kind==='glass';
-  const stereo=ctx.createStereoPanner();
-  stereo.pan.value=pan;stereo.connect(input);
-  const send=ctx.createGain();send.gain.value=bed?.42:spark?.67:.1;
+ // The zero spacings still set the note onsets. The instruments use
+ // harmonic partials, a quiet mechanical transient and a damped room.
+
+ const air=ctx.createBuffer(1,rate*4,rate),sample=air.getChannelData(0);
+ for(let k=0;k<sample.length;k++)sample[k]=noise();
+ const wave=partials=>ctx.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials]));
+ const wood=wave([1,.22,.12,.032,.013]);
+ const flute=wave([1,.203,.068,.027,.009,.004]);
+ const alto=wave([1,.355,.139,.042,.018,.006]);
+ const silk=wave([1,.58,.41,.18,.15,.092,.052,.043,.034,.019,.008]);
+ const overtone=wave([1,.44,.16,.09,.028]);
+ function play(note,t,strength,pan=0,kind='key',length=3.7,colour='Felt'){
+  const ornament=kind==='echo',lead=kind==='lead';
+  const f=hz(note),v=seed(note*11.3+t*.94);
+  const stereo=ctx.createStereoPanner();stereo.pan.value=pan;stereo.connect(bus);
+  const send=ctx.createGain();send.gain.value=ornament?.38:.09;
   stereo.connect(send);send.connect(space);
-  const amp=strength*(bed?.066:spark?.052:.145)*pow(2,(60-note)*.014);
-  function voice(multiple,level,attack,decay,wave,cents){
-   const osc=ctx.createOscillator(),g=ctx.createGain();
-   if(wave)osc.setPeriodicWave(wave);
-   osc.frequency.value=hz(note)*multiple;osc.detune.value=cents;
-   const peak=amp*level;
+  const amp=strength*pow(2,(60-note)*.012)*(ornament?.074:.147);
+  const gap=lead?length:ornament?.33:.63;
+  const body=lead?min(4.2,1.94+gap*.98):ornament?1.45:length;
+  function shape(source,level,attack,hold,release,ratio,dest=stereo){
+   const g=ctx.createGain(),peak=amp*level;
    g.gain.setValueAtTime(0,t);
    g.gain.linearRampToValueAtTime(peak,t+attack);
-   g.gain.exponentialRampToValueAtTime(peak*(bed?.62:.21),t+attack+decay*.27);
-   g.gain.exponentialRampToValueAtTime(.00001,t+attack+decay);
-   osc.connect(g);g.connect(stereo);osc.start(t);osc.stop(t+attack+decay+.01)
+   g.gain.exponentialRampToValueAtTime(peak*ratio,t+attack+hold);
+   g.gain.exponentialRampToValueAtTime(.000001,t+attack+hold+release);
+   source.connect(g);g.connect(dest);
+   return t+attack+hold+release+.01
   }
-  if(bed){
-   voice(1,.76,.62,length,bowWave,-3.4);
-   voice(1,.51,.93,length,null,3.4)
+  function tone(part,level,rise,hold,tail,damp,table,cents=0,drift=0,vib=0){
+   const o=ctx.createOscillator();
+   if(table)o.setPeriodicWave(table);
+   o.frequency.value=f*part;
+   o.detune.setValueAtTime(cents+drift,t);
+   o.detune.setTargetAtTime(cents,t+.001,.037);
+   const end=shape(o,level,rise,hold,tail,damp);
+   if(vib){
+    const lfo=ctx.createOscillator(),depth=ctx.createGain();
+    lfo.frequency.value=4.65+v*.77;
+    depth.gain.setValueAtTime(0,t);depth.gain.linearRampToValueAtTime(vib,t+min(.52,hold+.18));
+    lfo.connect(depth);depth.connect(o.detune);lfo.start(t);lfo.stop(end)
+   }
+   o.start(t);o.stop(end)
+  }
+  function texture(freq,q,level,rise,hold,tail,damp){
+   const buf=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+   buf.buffer=air;buf.loop=true;filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=q;
+   buf.connect(filter);const end=shape(filter,level,rise,hold,tail,damp);
+   buf.start(t,v*3);buf.stop(end);
+  }
+
+  if(colour==='Felt'){
+   // Soft hammer, warm double strings and a short, low knock.
+   tone(1,.82,.012,body*.29,body*.76,.24,wood,-.9,1.8);
+   tone(1,.36,.018,body*.22,body*.65,.32,null,1.65,1.1);
+   tone(2,.29,.009,.14,body*.44,.35,null,0);
+   tone(3,.115,.007,.085,.63,.26,null,0);
+   texture(265+f*.38,1.3,.67,.004,.016,.15,.32);
+   texture(1160+v*190,.82,.125,.003,.012,.105,.21);
+  }else if(colour==='Nylon'){
+   // Plucked string. The position of the thumb sets the spectral notches.
+   const point=.243+.036*v;
+   for(let j=1;j<=8;j++){
+    const weight=abs(sin(PI*j*point)/sin(PI*point))/pow(j,1.46);
+    const life=(lead?min(2.5,1+gap*.88):1.78)/pow(j,.71);
+    tone(j,1.16*weight,.005+.002*v,.19*life,.83*life,.23,null,0,6+v*3)
+   }
+   texture(190,3.2,.68,.006,.036,.13,.3);
+   texture(950+420*v,1.2,.23,.002,.01,.065,.35);
+  }else if(colour==='Flute'){
+   // Retain the low A in the question and answer by using an alto register.
+   // A single breath drives the pitch, brightness and air at the lip.
+   const low=cl((71-note)/14),start=min(.105,.041+gap*.032);
+   const duration=max(.155,gap*(.86+.035*v));
+   const release=min(.205,.074+gap*.068),finish=t+duration+release;
+   const wind=ctx.createGain(),osc=ctx.createOscillator();
+   osc.setPeriodicWave(low>.55?alto:flute);
+   osc.frequency.value=f;
+   const swell=amp*(.677+.036*low);
+   const flight=wind.gain;
+   flight.setValueAtTime(0,t);
+   flight.linearRampToValueAtTime(swell*.31,t+start*.39);
+   flight.linearRampToValueAtTime(swell*.94,t+start);
+   flight.linearRampToValueAtTime(swell,t+duration*.54);
+   flight.linearRampToValueAtTime(swell*.75,t+duration);
+   flight.exponentialRampToValueAtTime(.00001,finish);
+   const breath=ctx.createGain(),filter=ctx.createBiquadFilter();
+   filter.type='lowpass';filter.Q.value=.24;
+   filter.frequency.setValueAtTime(3.9*f,t);
+   filter.frequency.exponentialRampToValueAtTime(6.6*f,t+start);
+   filter.frequency.exponentialRampToValueAtTime(3.4*f,finish);
+   osc.connect(filter);filter.connect(wind);wind.connect(breath);breath.connect(stereo);
+   osc.detune.setValueAtTime(-21+v*8,t);osc.detune.setTargetAtTime(1.3,t+.003,.032);
+   osc.detune.setTargetAtTime(-5,t+duration,.055);
+   const lfo=ctx.createOscillator(),vib=ctx.createGain(),flutter=ctx.createGain();
+   lfo.frequency.setValueAtTime(4.55+.44*v,t);
+   lfo.frequency.linearRampToValueAtTime(5.14+.4*v,finish);
+   for(const [d,a] of [[vib,8.4],[flutter,.055]]){
+    d.gain.setValueAtTime(0,t);d.gain.setValueAtTime(0,t+min(.21,duration*.37));
+    d.gain.linearRampToValueAtTime(a*min(1,duration*1.6),t+min(.73,duration*.88));
+    d.gain.linearRampToValueAtTime(0,finish)
+   }
+   lfo.connect(vib);vib.connect(osc.detune);lfo.connect(flutter);flutter.connect(breath.gain);
+   osc.start(t);lfo.start(t);osc.stop(finish+.01);lfo.stop(finish+.01);
+   texture(1920+v*460,.98,.17,.019,.033,.18,.47);
+   texture(f*2.09,5.4,.32,start,duration-start,.17,.62);
+   texture(2940,.9,.059,start,duration-start,.16,.57);
   }else{
-   voice(1,.76,spark?.038:.012,length,spark?null:keyWave,-1.25);
-   voice(1,.36,.022,length*.91,null,1.25);
-   voice(2.003,.15,.006,length*.33,null,0);
-   voice(spark?3.997:3.012,spark?.105:.065,.004,.48,null,0);
-   const tap=ctx.createBufferSource(),g=ctx.createGain();
-   tap.buffer=felt;g.gain.value=amp*(spark?.012:.067);
-   tap.connect(g);g.connect(stereo);tap.start(t)
+   // Soft bow changes with a delayed, narrow vibrato.
+   const rise=min(.22,.033+gap*.104),sustain=max(.09,gap*.9-rise);
+   tone(1,.65,rise,sustain,.85,.81,silk,-1.85,-5.5,6.5);
+   tone(1,.30,rise*1.3,sustain,.98,.83,overtone,2.7,6,5.8);
+   tone(1,.15,rise*.84,sustain,.55,.8,null,-.7,4,4.2);
+   texture(1250+v*150,1.2,.051,rise*.75,sustain,.35,.64);
   }
  }
- let next=ctx.currentTime+.055,step=0,cycle=0,canon=false;
+ let bus,section=-1,proposed=-1,since=0,bar=0,slot=0,variant=0,rows=[];
  let markers=[],lastTouch=-1,lastAt=-1;
+ const colours=['Felt','Nylon','Flute','Strings'];
+ const trim=[1.05,1.24,1.03,1.07];
+ function startScene(j,t){
+  if(bus){bus.gain.setTargetAtTime(0,t,.31)}
+  bus=ctx.createGain();bus.connect(input);
+  section=j;bar=t;slot=variant=0;rows=passage(j);markers=[]
+ }
+ function perform(e,time){
+  play(e.n,time,e.v*trim[e.k],e.pan,'lead',e.len,colours[e.k]);
+  if(section===7&&e.k===P)markers.push([time,e.i])
+ }
  function brush(fraction){
   const t=ctx.currentTime,i=min(12,max(0,round(fraction*14)-1));
-  if(!canon||i===lastTouch&&t-lastAt<1||t-lastAt<.22)return;
-  play(melody[i]+12,t+.008,.36,fraction-.5,'glass',1.55);
+  if(section!==7||i===lastTouch&&t-lastAt<1||t-lastAt<.22)return;
+  play(melody[i],t+.008,.39,fraction-.5,'echo',1.35,'Nylon');
   lastTouch=i;lastAt=t
  }
- function schedule(t,n){
-  const i=canon?step:attacks.indexOf(step);
-  if(canon){
-   play(melody[i],t,touch[i]*.83,-.32,'key',2.65);
-   play(melody[12-i]-12,t,touch[12-i]*.64,.32,'key',2.85);
-   if(i===0||i===6)play(i===0?38:34,t,.71,0,'air',5.2);
-   markers.push([t,i]);
-  }else{
-   const eye=bump(7.38,7.85,8.38,9.08,n);
-   const water=bump(9.9,10.8,11.75,12.42,n);
-   const ending=ease(12.12,13.3,n)*ease(14,13.42,n);
-   const thin=max(eye,ending);
-   const chords=(cycle%2?alternate:harmony).find(row=>row[0]===step);
-   if(chords){
-    const [,root,fifth,third,high]=chords;
-    play(root,t,.91-thin*.33,-.12,'air',4.6);
-    play(fifth,t+.09,.49,.18,'air',4.9);
-    play(third,t+.048,.31,-.25,'key',3.42);
-    if(step===0||step===14||water>.2)play(high,t+.21,.26,.36,'glass',4);
+ function fill(now,n,lookahead=.105){
+  const j=round(n);
+  if(j!==proposed){proposed=j;since=now}
+  // Ignore intermediate chapters as someone flicks past them.
+  if(section<0||j!==section&&now-since>=.078)startScene(j,now+.032);
+  // Continue the local arrangement while the reader stays on a drawing.
+  if(bar+span<now-.25)startScene(section,now+.032);
+  for(;;){
+   if(slot===rows.length){
+    if(j!==section||bar+span>now+.008)break;
+    bar+=span;rows=passage(section,++variant);slot=0;
    }
-   if(i>=0){
-    // Let a few notes ring on their own when the eye opens.
-    const reverse=cycle%4===2&&n>.8&&n<12.3;
-    const key=reverse?12-i:i;
-    const breath=cycle%2&&[2,5,10].includes(i) ? .28 : 1;
-    const level=breath*touch[key]*(1-thin*(i%3?.88:.2));
-    const spaceAfter=((attacks[i+1]??32)-step)*pulse;
-    play(melody[key],t+(cycle%2&&i%2 ? .04 : 0),level,-.14+.09*sin(i), 'key',2.95+spaceAfter*.94);
-    if((cycle%2||n>=4.4&&n<6.5)&&thin<.5&&i%2===0)
-     play(melody[12-key]-12,t+.068,touch[12-key]*.35,.29,'key',4.1);
-    if(water>.02){
-     play(melody[key]+12,t+.19,.49*water,.54,'glass',2.2);
-     play(melody[key]+7,t+.39,.27*water,-.43,'glass',2.8)
-    }
-   }
+   const e=rows[slot],time=bar+e.at;
+   if(time>now+lookahead)break;
+   if(time>=now-.06)perform(e,max(time,now+.004));
+   slot++
   }
-  step++;
-  if(step===(canon?13:32)){step=0;cycle++}
- }
- function fill(now,n,lookahead=.13){
-  const duet=canon?n>6.39&&n<7.49:n>6.46&&n<7.43;
-  if(duet!==canon){
-   canon=duet;step=0;cycle=0;
-   next=now+.06;markers=[]
-  }
-  if(next<now)next=now+.04;
-  while(next<now+lookahead){schedule(next,n);next+=canon?canonPulse:pulse}
  }
  function marker(now){
   while(markers.length>1&&markers[1][0]<=now)markers.shift();
@@ -868,9 +1038,10 @@ function instrument(ctx){
 function updateMusic(){
  if(!ac)return;
  clearTimeout(sleepTimer);clearInterval(timer);
+ document.getElementById('view').classList.toggle('listening',sound);
  const active=sound&&!document.hidden,now=ac.currentTime;
  const gain=score.out.gain;
- gain.cancelScheduledValues(now);gain.setTargetAtTime(active?(menu.open?.17:.68):0,now,active?.11:.028);
+ gain.cancelScheduledValues(now);gain.setTargetAtTime(active?(menu.open?.80:1.36):0,now,active?.11:.028);
  if(active){
   ac.resume().then(()=>{
    if(!sound||document.hidden)return;
