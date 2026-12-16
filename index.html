@@ -92,11 +92,67 @@ dialog .heading button{font-size:29px;width:40px}
 .listening #status:not(:empty):after{content:attr(data-cue);font:italic 16px/1.1 var(--serif);color:var(--nav-highlight);text-transform:none;letter-spacing:.01em}
 @media(max-width:760px){.listening #status:not(:empty):after{font-size:14px}}
 @media(max-height:480px){.listening #status:after{display:none}}
+#openScore{font:inherit;gap:6px}
+#openScore i{font:italic 22px var(--serif);color:var(--nav-highlight);line-height:1}
+@media(max-width:460px){
+ .logo{font-size:16px;gap:3px}.logo svg{width:30px}
+ nav{gap:14px}nav button,#openScore{gap:4px}#openScore i{display:none}
+ #sound{width:30px}
+}
+@media(max-width:370px){.logo span{display:none}.logo svg{width:40px}nav{gap:15px}}
+@media(max-width:335px){nav{gap:11px}}
+#menu.hasScore{--rule:color-mix(in srgb,var(--ink) 19%,transparent);background:var(--paper);width:min(850px,96vw);padding-bottom:18px;max-height:92svh}
+#menu.hasScore .heading{border-color:var(--rule);padding:6px 0}
+#menu.hasScore .heading small{color:var(--highlight)}
+#liner{padding:clamp(20px,4vh,46px) clamp(0px,4vw,46px) 10px}
+#liner h2,#liner h3,#liner .opening{font-family:var(--serif);font-weight:400;letter-spacing:-.045em;text-wrap:balance}
+#liner h2{font-size:clamp(66px,9vw,102px);line-height:.95}
+#liner h3{margin:0;font-size:clamp(34px,4.9vw,54px);line-height:1.03;padding-top:28px}
+#liner i{color:var(--highlight)}
+#liner p{font:400 clamp(18px,1.6vw,22px)/1.4 var(--serif);margin:15px 0}
+#liner .opening{font:italic clamp(23px,2.3vw,31px)/1.1 var(--serif);letter-spacing:-.022em;margin:8px 0 22px}
+#liner figure{margin:20px 0 0;border-block:1px solid var(--rule);padding:12px 0 16px;text-align:center}
+#grid{width:100%;height:auto;display:block;overflow:visible}
+#grid .hit{fill:var(--highlight)}
+#grid .mark{fill:var(--ink)}
+#grid .mark.now{fill:var(--highlight);stroke:var(--highlight);stroke-width:2px}
+#grid .halo{fill:none;stroke:var(--highlight);stroke-width:1.6;opacity:0}
+#grid .now+.halo{opacity:1}
+#liner figcaption{font:14px/1.45 var(--sans);text-wrap:balance}
+.examples,.sources{display:flex;align-items:center;justify-content:center;gap:clamp(15px,4vw,54px);flex-wrap:wrap;margin-top:12px}
+#liner .disc{border-radius:50%;border:1px solid currentColor;width:32px;height:32px;display:grid;place-items:center;flex:none}
+.disc:before{content:'';display:block;margin-left:3px;border:6px solid transparent;border-left:9px solid;border-right:0}
+#liner button[aria-pressed=true] .disc{color:var(--paper);background:var(--highlight);border-color:var(--highlight)}
+#liner button[aria-pressed=true] .disc:before{width:9px;height:9px;background:currentColor;border:0;margin:0}
+#liner .examples button{font:italic 21px var(--serif)}
+#cueList{margin-top:24px}
+.entry{display:flex;border-top:1px solid var(--rule);align-items:center;gap:10px;position:relative}
+.entry:last-child{border-bottom:1px solid var(--rule)}
+.entry .listen{text-align:left;padding:21px 0;flex:1;justify-content:start;gap:17px}
+.entry .listen .desc{flex:1;display:block}
+.entry .listen strong{font:400 26px/1.15 var(--serif);display:flex;align-items:center;gap:11px}
+.entry .listen small{font:11px var(--mono);letter-spacing:.05em;color:var(--highlight)}
+.entry .listen .note{font:400 15px/1.5 var(--sans);display:block;margin-top:5px;color:var(--ink);text-wrap:pretty}
+.entry .toScene{width:42px;align-self:center;color:var(--highlight);font-size:22px}
+.entry .toScene:hover{color:var(--ink)}
+.entry:after{position:absolute;bottom:0;left:0;width:var(--passed,0%);height:1px;background:var(--highlight);content:''}
+#liner aside{margin:32px 0 10px;text-align:center;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+#liner .sources{margin:0;gap:0 24px;font:italic 18px var(--serif)}
+#liner .sources a{min-height:40px}
+@media(max-width:620px){
+ #liner{padding:20px 0 0}#menu.hasScore{padding-inline:18px}
+ #liner .examples button{font-size:18px;gap:6px}#liner .disc{width:27px;height:27px}
+ #liner .entry .listen{gap:12px;padding:16px 0;align-items:start}
+ .entry .listen .note{font-size:14px}.entry .listen strong{font-size:23px;gap:6px}.entry{gap:0}.entry .toScene{width:35px}
+ #liner figure{padding-top:9px}#grid{margin:6px 0 12px}
+ #liner figcaption{font-size:13px}#liner .sources{font-size:16px}
+}
+@media(max-width:360px){#liner .examples button{font-size:16px}.examples{gap:10px}}
 </style>
 <div id="view">
 <canvas aria-hidden="true"></canvas>
 <header><button id="home" class="logo" aria-label="Beginning"><svg viewBox="0 0 60 40" stroke="currentColor" fill="none"></svg><span>A visual essay</span></button>
-<nav><button id="play" aria-label="Play the journey automatically"><svg viewBox="0 0 20 20"><path d="M5 3L16 10L5 17Z"/></svg><span>Play</span></button><button id="sound" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 22 22"><path d="M2 9v4m4-8v12m5-15v18m5-14v10m4-8v6"/><path id="slash" d="M2 2l18 18"/></svg><span>Sound off</span></button><button id="index" aria-haspopup="dialog">Index<svg viewBox="0 0 22 22"><path d="M1 7h20M1 15h20"/></svg></button></nav></header>
+<nav><button id="play" aria-label="Play the journey automatically"><svg viewBox="0 0 20 20"><path d="M5 3L16 10L5 17Z"/></svg><span>Play</span></button><button id="sound" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 22 22"><path d="M2 9v4m4-8v12m5-15v18m5-14v10m4-8v6"/><path id="slash" d="M2 2l18 18"/></svg><span>Sound off</span></button><button id="openScore" aria-haspopup="dialog" title="About the score"><i aria-hidden="true">ζ</i>Score</button><button id="index" aria-haspopup="dialog">Index<svg viewBox="0 0 22 22"><path d="M1 7h20M1 15h20"/></svg></button></nav></header>
 <main>
 <div id="start"><div class="meta">Thirteen questions &nbsp; / &nbsp; One thread</div>
 <h1>A strange <i>loop<span>.</span></i></h1>
@@ -108,7 +164,26 @@ dialog .heading button{font-size:29px;width:40px}
 <button id="read" hidden>Read more</button>
 <div id="grain"></div></div>
 <div id="space"></div>
-<dialog id="menu"><div class="heading"><small></small><button id="close" aria-label="Close">×</button></div><div id="toc"></div><div id="reading"></div></dialog>
+<dialog id="menu" aria-labelledby="dialogLabel"><div class="heading"><small id="dialogLabel"></small><button id="close" aria-label="Close">×</button></div><div id="toc"></div><div id="reading"></div><article id="liner" hidden>
+ <h2>Zeta<i>.</i></h2>
+ <p class="opening">I had thirteen questions. I needed a rhythm.</p>
+ <p>The Riemann hypothesis says that all the nontrivial zeros of the zeta function lie on one vertical line, where the real part is ½. I kept looking at the gaps between them.</p>
+ <p>I took the first thirteen zeros above the real axis and turned the line on its side. Now it reads like a timeline. The wider the gap, the longer the wait before the next note.</p>
+ <figure>
+  <svg id="grid" viewBox="0 0 700 120" role="img" aria-label="Thirteen marks spaced according to the heights of the zeros"></svg>
+  <figcaption>Listen to the same thirteen piano notes with two different rhythms.</figcaption>
+  <div class="examples" role="group" aria-label="Compare rhythms">
+   <button type="button" data-demo="even" aria-pressed="false"><span class="disc"></span>Even pulse</button>
+   <button type="button" data-demo="zeta" aria-pressed="false"><span class="disc"></span>Zeta pulse</button>
+  </div>
+ </figure>
+ <h3>Four voices, thirteen questions<i>.</i></h3>
+ <p>I gave the melody to a felt piano, a flute, a nylon-string guitar and a small string section. Sometimes they take turns. Sometimes a single phrase needs all four.</p>
+ <div id="cueList"></div>
+ <aside>Further reading</aside>
+ <div class="sources"><a href="https://www.claymath.org/millennium/riemann-hypothesis/" target="_blank" rel="noreferrer">The Riemann hypothesis ↗</a><a href="https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros1" target="_blank" rel="noreferrer">Andrew Odlyzko’s table of zeros ↗</a></div>
+</article>
+</dialog>
 <script>
 const $=s=>document.querySelector(s), canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),view=$('#view'),media=matchMedia('(prefers-reduced-motion: reduce)');
 const {sin,cos,PI,sqrt,abs,exp,hypot,min,max,pow,atan2,floor,round}=Math,T=PI*2;
@@ -1033,7 +1108,11 @@ function instrument(ctx){
   return markers.length&&markers[0][0]<=now?markers[0][1]:-1
  }
  out.gain.value=0;out.connect(ctx.destination);
- return {out,fill,marker,brush}
+ function hear(events,begin){
+  startScene(-1,begin);
+  for(const e of events)perform(e,begin+e.at)
+ }
+ return {out,fill,marker,brush,hear}
 }
 function updateMusic(){
  if(!ac)return;
@@ -1041,7 +1120,7 @@ function updateMusic(){
  document.getElementById('view').classList.toggle('listening',sound);
  const active=sound&&!document.hidden,now=ac.currentTime;
  const gain=score.out.gain;
- gain.cancelScheduledValues(now);gain.setTargetAtTime(active?(menu.open?.80:1.36):0,now,active?.11:.028);
+ gain.cancelScheduledValues(now);gain.setTargetAtTime(active&&!excerpt?(menu.open?.80:1.36):0,now,active&&!excerpt?.11:.025);
  if(active){
   ac.resume().then(()=>{
    if(!sound||document.hidden)return;
@@ -1050,15 +1129,16 @@ function updateMusic(){
    timer=setInterval(()=>score.fill(ac.currentTime,pos),40)
   });
  }else{
-  sleepTimer=setTimeout(()=>{if(!sound||document.hidden)ac.suspend()},200)
+  sleepTimer=setTimeout(()=>{if(!excerpt&&(!sound||document.hidden))ac.suspend()},200)
  }
 }
 addEventListener('pointermove',e=>{
  if(sound&&!document.hidden&&!menu.open&&pos>6.55&&pos<7.34&&e.clientY>h*.32&&e.clientY<h*.74)
   score.brush(e.clientX/w)
 },{passive:true});
+function ensureMusic(){if(!ac){ac=new AudioContext();score=instrument(ac)}}
 function toggleMusic(){
- if(!ac){ac=new AudioContext();score=instrument(ac)}
+ ensureMusic();
  sound=!sound;
  $('#sound').setAttribute('aria-pressed',sound);
  $('#sound span').textContent=sound?'Sound on':'Sound off';
@@ -1111,23 +1191,115 @@ $('#play').onclick=()=>{
  auto=true;$('#play span').textContent='Pause';$('#play path').setAttribute('d','M6 3V17M14 3V17');$('#play').setAttribute('aria-label','Pause the journey')
 };
 $('#sound').onclick=toggleMusic;
-menu.addEventListener('close',updateMusic);
+menu.addEventListener('close',()=>{endExcerpt(false);updateMusic()});
 document.addEventListener('visibilitychange',updateMusic);
+// The catalogue and the little listening tests share the actual arrangement.
+const cueNotes=[
+ 'A flute holds a thought through the chaos on screen. The piano slips into the pauses, like a second speaker.',
+ 'The guitar plays a four-note figure three times. Each return gets quieter, as if another world had opened inside the last.',
+ 'The flute climbs while the piano turns back. On the seventh pulse they land on the same A, just as the two pictures line up.',
+ 'The strings keep climbing. The piano turns back down as the strip twists. Which way are we going now?',
+ 'Halfway through the phrase, the guitar hands its line to the piano and takes the lower part. For a moment, the frame becomes the picture.',
+ 'The piano marks all thirteen positions. Underneath it, the strings play four chords. How many different clocks can you hear?',
+ 'The piano reads the melody forwards and the cello reads it backwards. At the centre, both play F, an octave apart.',
+ 'When the eye opens, the cello falls silent. The piano keeps the F the two voices just shared.',
+ 'Guitar, flute, strings, piano. Each gets a fragment. Listen for the gaps where you expect the next player to come in.',
+ 'As the television comes into focus, all four players pass a single tune between them. Can you follow it across the changes in colour?',
+ 'The guitar traces a curl in the water. With headphones on, you can follow the notes from one ear to the other and back.',
+ 'The flute asks a four-note question. The piano repeats it an octave higher. What changes when the very same words come back in another voice?',
+ 'The quartet gathers, then the players leave one by one. Stay for the return to the title. The piano finds its opening A and D again.'
+];
+const liner=$('#liner'),grid=$('#grid');
+let excerpt=null;
+function pulsePicture(even=false){
+ const places=zetaTime.map((v,i)=>even?i/12:v);
+ const x=u=>16+668*u;
+ let art='<g fill="none" stroke="currentColor">';
+ for(let k=-8;k<=8;k++){
+  let d='';
+  for(let j=0;j<=280;j++){
+   const u=j/280,z=sin(PI*u),y=60+z*(26*sin(T*u*1.55-.8+k*.12)+k*3.9*cos(T*u*1.8-.2));
+   d+=(j?'L':'M')+x(u).toFixed(1)+' '+y.toFixed(1)
+  }
+  art+='<path d="'+d+'" stroke-width="'+(k%4?.75:1.35)+'" opacity="'+(k%4?.28:.5)+'"/>'
+ }
+ art+='<path d="M16 60H684" opacity=".55"/></g>';
+ places.forEach((u,i)=>{
+  const a=x(u);
+  art+='<g transform="translate('+a+' 60)"><path d="M0 -43V43" stroke="currentColor" opacity=".22"/><circle class="mark" r="5.2"/><circle class="halo" r="12"/><title>'+pad(i+1)+(even?'':' · '+heights[i].toFixed(6))+'</title></g>'
+ });
+ grid.innerHTML=art;grid.setAttribute('aria-label',even?'Thirteen evenly spaced notes':'Thirteen notes spaced by the gaps between zeta zeros')
+}
+function endExcerpt(resume=true){
+ if(!excerpt)return;
+ const {node,button,frame}=excerpt;
+ excerpt=null;cancelAnimationFrame(frame);
+ const now=ac.currentTime,g=node.out.gain;
+ g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.012);
+ setTimeout(()=>node.out.disconnect(),90);
+ button.setAttribute('aria-pressed','false');
+ button.parentElement.style.removeProperty('--passed');
+ grid.querySelectorAll('.now').forEach(p=>p.classList.remove('now'));
+ if(resume)updateMusic()
+}
+async function listen(button){
+ const again=excerpt?.button===button;
+ endExcerpt(again);if(again)return;
+ ensureMusic();
+ const item=button.dataset.demo,j=Number(button.dataset.cue||0),even=item==='even';
+ const points=even?melody.map((_,i)=>i*span/13):pulseGrid.slice(0,13);
+ const events=j?passage(j):melody.map((n,i)=>({n,i,k:P,at:points[i],v:touch[i],len:.62,pan:0}));
+ if(item)pulsePicture(even);
+ const node=instrument(ac),current={node,button,frame:0};
+ excerpt=current;button.setAttribute('aria-pressed','true');
+ updateMusic();
+ try{await ac.resume()}catch(e){if(excerpt===current)endExcerpt();return}
+ if(current!==excerpt)return;
+ const begin=ac.currentTime+.075;
+ node.hear(events,begin);
+ node.out.gain.setTargetAtTime(1.32,begin-.025,.012);
+ node.out.gain.setTargetAtTime(0,begin+span-.06,.11);
+ const dots=grid.querySelectorAll('.mark');
+ let prev=-1;
+ function follow(){
+  if(current!==excerpt)return;
+  const elapsed=ac.currentTime-begin;
+  if(elapsed>span+.32){endExcerpt();return}
+  if(item){
+   const i=points.findLastIndex(t=>t<=elapsed);
+   if(i!==prev){if(prev>=0)dots[prev].classList.remove('now');if(i>=0)dots[i].classList.add('now');prev=i}
+  }else if(!media.matches)button.parentElement.style.setProperty('--passed',(cl(elapsed/span)*100)+'%');
+  current.frame=requestAnimationFrame(follow)
+ }
+ follow()
+}
+$('#cueList').innerHTML=cueNotes.map((note,i)=>{
+ const name=Q[i][0];
+ return '<div class="entry"><button class="listen" data-cue="'+(i+1)+'" aria-pressed="false" aria-label="Listen to '+name+'" aria-describedby="guide'+i+'"><span class="disc"></span><span class="desc"><strong><small>'+pad(i+1)+'</small>'+name+'</strong><span class="note" id="guide'+i+'">'+note+'</span></span></button><button class="toScene" data-go="'+(i+1)+'" title="Go to '+name+'" aria-label="Go to '+name+'">↗</button></div>'
+}).join('');
+liner.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.go?jump(+b.dataset.go):listen(b));
+$('#openScore').onclick=()=>pop(-1);
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endExcerpt()});
 function pop(i){
- stop();$('#toc').hidden=!!i;$('#reading').hidden=!i;
- $('#menu small').textContent=i?pad(i)+'  /  '+Q[i-1][0]:'Thirteen questions';
- if(i){
+ stop();const musicPage=i===-1;
+ $('#toc').hidden=i!==0;$('#reading').hidden=i<=0;liner.hidden=!musicPage;
+ menu.classList.toggle('hasScore',musicPage);
+ $('#menu small').textContent=musicPage?'The score':i?pad(i)+'  /  '+Q[i-1][0]:'Thirteen questions';
+ if(musicPage)pulsePicture();
+ if(i>0){
  $('#reading').innerHTML='<h2>'+Q[i-1][2]+'</h2><p>'+Q[i-1][3]+'</p><button>Return to the thread ↘</button>';
  $('#reading button').onclick=()=>menu.close()
  }
  menu.style.setProperty('--paper',paper);
  menu.style.setProperty('--highlight',highlight);
  menu.style.setProperty('--nav-highlight',highlight);
- menu.showModal();updateMusic()
+ menu.showModal();menu.scrollTop=0;updateMusic()
 }
 $('#index').onclick=()=>pop(0);$('#close').onclick=()=>menu.close();$('#read').onclick=()=>pop(min(13,max(1,round(pos))));
 $('#home').onclick=()=>jump(0);$('#scroll').onclick=()=>jump(pos>13.45?0:1);
 [ticks,$('#toc')].forEach(m=>[...m.children].forEach((b,i)=>b.onclick=()=>jump(i+1)));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 resize();pos=target=cl(scrollY/(unit*14))*14;requestAnimationFrame(frame)
+if(location.hash==='#score'){draw(performance.now());pop(-1)}
 </script></html>
